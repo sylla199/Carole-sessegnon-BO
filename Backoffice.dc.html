@@ -401,21 +401,29 @@
             <x-import component-from-global-scope="CaroleSessegnonDesignSystem_d86b2c.Button" variant="primary" onClick="{{ openModeleNew }}" dc-props="{{ btnUpperSm }}" hint-size="auto,46px">Ajouter un modèle</x-import>
           </div>
           <p style="margin:0 0 10px;font-size:13px;color:rgb(94,94,94)">{{ modelesCount }}</p>
-          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:18px">
-            <sc-for list="{{ filteredModeles }}" as="m" hint-placeholder-count="3">
-              <button type="button" onClick="{{ m.open }}" style="display:block;width:100%;text-align:left;background:rgb(255,255,255);box-shadow:inset 0 0 0 1px rgba(0,0,0,.08);padding:0;cursor:pointer;font-family:inherit" style-hover="box-shadow:inset 0 0 0 1px rgba(71,29,27,.4)">
-                <div style="position:relative;aspect-ratio:1.2;overflow:hidden;background:rgb(252,249,248);display:flex;align-items:center;justify-content:center">
-                  <sc-if value="{{ m.hasPhoto }}"><img src="{{ m.photoSrc }}" alt="" style="width:100%;height:100%;object-fit:cover;display:block"></sc-if>
-                  <sc-if value="{{ m.noPhoto }}"><svg aria-hidden="true" viewBox="0 0 24 24" style="width:30%;height:30%;opacity:.3" fill="none" stroke="rgb(164,164,164)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l1 12H5L6 8Z"></path><path d="M9 8V6a3 3 0 0 1 6 0v2"></path></svg></sc-if>
-                </div>
-                <div style="padding:16px 18px">
-                  <p style="margin:0;font-size:15px;color:rgb(0,0,0)">{{ m.nom }}</p>
-                  <p style="margin:4px 0 0;font-size:12px;color:rgb(94,94,94)">{{ m.collection }} {{ m.categorie }}</p>
-                  <p style="margin:10px 0 0;font-size:12px;line-height:17px;color:rgb(94,94,94)">{{ m.variantesLabel }}</p>
-                  <p style="margin:8px 0 0;font-size:12px;color:rgb(94,94,94)">{{ m.nPiecesLabel }}</p>
-                </div>
-              </button>
-            </sc-for>
+          <div style="background:rgb(255,255,255);box-shadow:inset 0 0 0 1px rgba(0,0,0,.08);overflow:auto">
+            <table class="bo-table" style="width:100%;border-collapse:collapse;min-width:720px">
+              <thead><tr>
+                <th style="padding:12px 12px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;font-weight:400;color:rgb(94,94,94);text-align:left;border-bottom:1px solid rgba(0,0,0,.1);width:72px"><span style="position:absolute;white-space:nowrap;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Photo</span></th>
+                <th style="padding:12px 12px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;font-weight:400;color:rgb(94,94,94);text-align:left;border-bottom:1px solid rgba(0,0,0,.1)">Modèle</th><th style="padding:12px 12px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;font-weight:400;color:rgb(94,94,94);text-align:left;border-bottom:1px solid rgba(0,0,0,.1)">Collection</th><th style="padding:12px 12px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;font-weight:400;color:rgb(94,94,94);text-align:left;border-bottom:1px solid rgba(0,0,0,.1)">Couleurs</th><th style="padding:12px 12px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;font-weight:400;color:rgb(94,94,94);text-align:left;border-bottom:1px solid rgba(0,0,0,.1)">Au registre</th>
+                <th style="padding:12px 12px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;font-weight:400;color:rgb(94,94,94);text-align:left;border-bottom:1px solid rgba(0,0,0,.1)"><span style="position:absolute;white-space:nowrap;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Actions</span></th>
+              </tr></thead>
+              <tbody>
+                <sc-for list="{{ filteredModeles }}" as="m" hint-placeholder-count="3">
+                  <tr onClick="{{ m.open }}" style="cursor:pointer;transition:background-color .15s" style-hover="background:rgb(255,251,248)">
+                    <td style="padding:12px 12px;font-size:13px;color:rgb(70,70,70);border-bottom:1px solid rgba(0,0,0,.06);vertical-align:middle;width:72px"><div style="width:48px;height:48px;overflow:hidden;background:rgb(252,249,248);display:flex;align-items:center;justify-content:center">
+                      <sc-if value="{{ m.hasPhoto }}"><img src="{{ m.photoSrc }}" alt="" style="width:100%;height:100%;object-fit:cover;display:block"></sc-if>
+                      <sc-if value="{{ m.noPhoto }}"><svg aria-hidden="true" viewBox="0 0 24 24" style="width:55%;height:55%;opacity:.35" fill="none" stroke="rgb(164,164,164)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l1 12H5L6 8Z"></path><path d="M9 8V6a3 3 0 0 1 6 0v2"></path></svg></sc-if>
+                    </div></td>
+                    <td data-label="Modèle" style="padding:12px 12px;font-size:13px;color:rgb(70,70,70);border-bottom:1px solid rgba(0,0,0,.06);vertical-align:middle;font-size:15px;color:rgb(0,0,0)">{{ m.nom }}</td>
+                    <td data-label="Collection" style="padding:12px 12px;font-size:13px;color:rgb(70,70,70);border-bottom:1px solid rgba(0,0,0,.06);vertical-align:middle">{{ m.collectionLabel }}</td>
+                    <td data-label="Couleurs" style="padding:12px 12px;font-size:13px;color:rgb(70,70,70);border-bottom:1px solid rgba(0,0,0,.06);vertical-align:middle">{{ m.variantesLabel }}</td>
+                    <td data-label="Au registre" style="padding:12px 12px;font-size:13px;color:rgb(70,70,70);border-bottom:1px solid rgba(0,0,0,.06);vertical-align:middle;white-space:nowrap">{{ m.nPiecesLabel }}</td>
+                    <td style="padding:12px 12px;font-size:13px;color:rgb(70,70,70);border-bottom:1px solid rgba(0,0,0,.06);vertical-align:middle;text-align:right"><button type="button" onClick="{{ m.open }}" aria-label="Ouvrir le modèle {{ m.nom }}" style="background:none;border:0;padding:0;min-width:44px;justify-content:center;color:rgb(71,29,27);cursor:pointer;font-size:13px;border-bottom:1px solid rgb(71,29,27);min-height:44px;display:inline-flex;align-items:center;font-family:inherit">Ouvrir</button></td>
+                  </tr>
+                </sc-for>
+              </tbody>
+            </table>
           </div>
           <sc-if value="{{ noModeles }}">
             <div style="margin:0;padding:40px;text-align:center;background:rgb(255,255,255);box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)">
@@ -4420,6 +4428,7 @@ class Component extends DCLogic {
           return {...m, hasPhoto:!!mainPh, noPhoto:!mainPh, photoSrc: mainPh ? mainPh.src : '',
             nPieces, nPiecesLabel: nPieces + (nPieces>1 ? ' pièces au registre' : ' pièce au registre'),
             nVariantes: variantes.length,
+            collectionLabel: [m.collection, m.categorie].filter(Boolean).join(' · ') || '—',
             variantesLabel: variantes.length ? variantes.map(v => v.couleur).join(', ') : 'Aucune couleur déclarée',
             open: () => this.openModeleEdit(m)};
         }).sort((a,b) => a.nom.localeCompare(b.nom));
