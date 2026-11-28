@@ -50,6 +50,8 @@
     html,body,.bo-shell{background:#fff !important}
   }
   /* Onglets qui débordent horizontalement : dégradé au bord pour signaler qu'il y a plus à voir */
+  .bo-hit{position:relative}
+  .bo-hit::after{content:'';position:absolute;inset:-14px -8px}
   .bo-crumb::after{content:'';position:absolute;inset:-14px -10px}
   .bo-tabs-scroll{mask-image:linear-gradient(to right, black calc(100% - 28px), transparent 100%);-webkit-mask-image:linear-gradient(to right, black calc(100% - 28px), transparent 100%)}
   .bo-filters{display:contents}
@@ -741,17 +743,13 @@
                     <sc-if value="{{ fieldErr.serie }}"><span id="err-serie" style="display:block;margin-top:6px;font-size:12px;color:rgb(155,24,33)">{{ fieldErr.serie }}</span></sc-if>
                   </label>
                   <div style="font-size:13px;color:rgb(70,70,70)">
-                    <div style="display:flex;justify-content:space-between;gap:10px">
-                      <label for="bo-code">Code d'activation privé</label>
-                      <sc-if value="{{ canToggleCode }}">
-                        <button type="button" onClick="{{ toggleCode }}" aria-controls="bo-code" style="background:none;border:0;padding:0;color:rgb(71,29,27);cursor:pointer;font-size:13px;border-bottom:1px solid rgb(71,29,27);min-height:44px;display:inline-flex;align-items:center;text-align:left;font-family:inherit;font-size:12px">{{ codeToggleLabel }}</button>
-                      </sc-if>
-                      <sc-if value="{{ canRegenCode }}">
-                        <button type="button" onClick="{{ regenCode }}" aria-controls="bo-code" style="background:none;border:0;padding:0;color:rgb(71,29,27);cursor:pointer;font-size:13px;border-bottom:1px solid rgb(71,29,27);min-height:44px;display:inline-flex;align-items:center;text-align:left;font-family:inherit;font-size:12px">Régénérer</button>
-                      </sc-if>
-                    </div>
+                    <label for="bo-code">Code d'activation privé</label>
                     <input id="bo-code" type="{{ codeType }}" autocomplete="off" value="{{ form.code }}" onChange="{{ setF.code }}" readOnly="{{ idsLocked }}" placeholder="8F3K-22QD" aria-invalid="{{ fieldInvalid.code }}" aria-describedby="err-code" style="margin-top:8px;width:100%;height:52px;padding:0 16px;background:{{ idsBg }};border:0;box-shadow:{{ fieldShadow.code }};color:rgb(0,0,0);letter-spacing:.06em">
                     <sc-if value="{{ fieldErr.code }}"><span id="err-code" style="display:block;margin-top:6px;font-size:12px;color:rgb(155,24,33)">{{ fieldErr.code }}</span></sc-if>
+                    <div style="display:flex;gap:20px;flex-wrap:wrap;margin-top:10px">
+                      <sc-if value="{{ canToggleCode }}"><button type="button" class="bo-hit" onClick="{{ toggleCode }}" aria-controls="bo-code" style="background:none;border:0;padding:0;color:rgb(71,29,27);cursor:pointer;border-bottom:1px solid rgb(71,29,27);display:inline-block;line-height:18px;text-align:left;font-family:inherit;font-size:12px">{{ codeToggleLabel }}</button></sc-if>
+                      <sc-if value="{{ canRegenCode }}"><button type="button" class="bo-hit" onClick="{{ regenCode }}" aria-controls="bo-code" style="background:none;border:0;padding:0;color:rgb(71,29,27);cursor:pointer;border-bottom:1px solid rgb(71,29,27);display:inline-block;line-height:18px;text-align:left;font-family:inherit;font-size:12px">Régénérer</button></sc-if>
+                    </div>
                     <sc-if value="{{ canToggleCode }}"><span style="display:block;margin-top:6px;font-size:12px;color:rgb(94,94,94)">Chaque affichage du code est inscrit au journal d'audit.</span></sc-if>
                   </div>
                 </div>
