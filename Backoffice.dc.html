@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Administration · Carole Sessegnon</title>
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <script src="./support.js"></script>
 </head>
@@ -34,6 +35,8 @@
   .bo-table th{white-space:nowrap}
   /* Planche de QR codes : chaque carte devient un certificat imprimable */
   .bo-qr-card{break-inside:avoid;page-break-inside:avoid}
+  .qr-skip{opacity:.45}
+  .bo-qr-cert.bo-qr-cert-on{display:flex;width:100%;max-width:340px;height:auto;min-height:430px;background:rgb(255,255,255);border:1px solid rgba(0,0,0,.12);margin:0 auto}
   .bo-qr-cert{display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:2.4mm;box-sizing:border-box;height:136mm;padding:6mm 7mm;border:.2mm dashed #9a9a9a;color:rgb(71,29,27);font-size:8.5pt;line-height:1.3}
   .bo-qr-cert p{margin:0}
   .bo-qr-cert .cert-brand{font-size:12pt;letter-spacing:.04em;margin-bottom:1mm}
@@ -46,6 +49,7 @@
     .bo-qr-grid{display:grid !important;grid-template-columns:repeat(2,1fr) !important;gap:0 !important}
     .bo-qr-card{background:none !important;box-shadow:none !important;padding:0 !important;display:block !important;break-inside:avoid;page-break-inside:avoid}
     .bo-qr-screen{display:none !important}
+    .qr-skip{display:none !important}
     .bo-qr-cert{display:flex !important}
     html,body,.bo-shell{background:#fff !important}
   }
@@ -98,6 +102,8 @@
     .bo-table td{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:6px 0 !important;border:0 !important;text-align:right !important}
     .bo-modal-actions{flex-direction:column-reverse}
     .bo-modal-actions > *, .bo-modal-actions button{width:100%}
+    .bo-qr-tools select{flex:1 1 100%}
+    .bo-qr-tools button{flex:1 1 auto}
     .bo-stock-cards{grid-template-columns:repeat(3,minmax(0,1fr)) !important;gap:8px !important}
     .bo-stock-cards > *{padding:12px !important}
     .bo-stock-cards p:nth-child(1){font-size:12px !important;letter-spacing:.06em !important;margin-bottom:6px !important}
@@ -1086,34 +1092,74 @@
         </sc-if>
 
         <sc-if value="{{ isQrSheet }}">
-          <div class="bo-no-print" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:22px">
+          <div class="bo-no-print bo-qr-tools" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px">
             <button type="button" onClick="{{ goPieces }}" style="background:none;border:0;padding:0;color:rgb(94,94,94);cursor:pointer;font-size:13px;min-height:44px;display:inline-flex;align-items:center">← Retour aux pièces</button>
-            <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
-              <sc-if value="{{ qrCanFilter }}"><select aria-label="Imprimer les pièces d'un lieu de stock" value="{{ qrLieu }}" onChange="{{ onQrLieu }}" style="height:46px;padding:0 12px;background:rgb(255,255,255);border:0;box-shadow:inset 0 0 0 1px rgba(0,0,0,.2);color:rgb(0,0,0);font-size:14px">
-                <option value="tous">Tous les lieux de stock</option>
-                <sc-for list="{{ lieuxOpts }}" as="lx"><option value="{{ lx.value }}">{{ lx.label }}</option></sc-for>
-              </select></sc-if>
-              <button type="button" onClick="{{ exportQrWord }}" style="height:46px;padding:0 18px;background:rgb(255,255,255);border:0;cursor:pointer;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:rgb(71,29,27);box-shadow:inset 0 0 0 1px rgb(71,29,27);font-family:inherit">Word</button>
-              <button type="button" onClick="{{ exportQrExcel }}" style="height:46px;padding:0 18px;background:rgb(255,255,255);border:0;cursor:pointer;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:rgb(71,29,27);box-shadow:inset 0 0 0 1px rgb(71,29,27);font-family:inherit">Excel</button>
-              <x-import component-from-global-scope="CaroleSessegnonDesignSystem_d86b2c.Button" variant="primary" onClick="{{ printQrSheet }}" dc-props="{{ btnUpperSm }}" hint-size="auto,46px">Imprimer / PDF</x-import>
+            <div class="bo-qr-tools" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+              <button type="button" onClick="{{ exportQrWord }}" disabled="{{ qrNone }}" style="height:46px;padding:0 18px;background:rgb(255,255,255);border:0;cursor:pointer;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:rgb(71,29,27);box-shadow:inset 0 0 0 1px rgb(71,29,27);font-family:inherit;opacity:{{ qrBtnOpacity }}">Exporter Word</button>
+              <button type="button" onClick="{{ exportQrExcel }}" disabled="{{ qrNone }}" style="height:46px;padding:0 18px;background:rgb(255,255,255);border:0;cursor:pointer;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:rgb(71,29,27);box-shadow:inset 0 0 0 1px rgb(71,29,27);font-family:inherit;opacity:{{ qrBtnOpacity }}">Exporter Excel</button>
+              <span title="Pour obtenir un PDF, choisissez « Enregistrer au format PDF » comme destination dans la fenêtre d'impression."><x-import component-from-global-scope="CaroleSessegnonDesignSystem_d86b2c.Button" variant="primary" onClick="{{ printQrSheet }}" disabled="{{ qrNone }}" dc-props="{{ btnUpperSm }}" hint-size="auto,46px">Imprimer / PDF</x-import></span>
             </div>
           </div>
-          <p class="bo-no-print" style="margin:0 0 8px;font-size:13px;color:rgb(94,94,94)">{{ qrCountLabel }} Pour un PDF : « Imprimer / PDF », puis « Enregistrer au format PDF » comme destination.</p>
-          <p class="bo-no-print" style="margin:0 0 22px;font-size:13px;line-height:20px;color:rgb(94,94,94);max-width:64ch">Numéro de série, code d'activation et QR code vers la page d'authentification. Le code d'activation quitte le back-office sur cette planche — gardez-la hors de vue du public avant la remise en main propre.</p>
+          <sc-if value="{{ qrCanFilter }}"><div class="bo-no-print bo-qr-tools" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:18px">
+              <select aria-label="Filtrer par lieu de stock" value="{{ qrLieu }}" onChange="{{ onQrLieu }}" style="height:46px;padding:0 12px;background:rgb(255,255,255);border:0;box-shadow:inset 0 0 0 1px rgba(0,0,0,.2);color:rgb(0,0,0);font-size:14px">
+                <option value="tous">Tous les lieux de stock</option>
+                <sc-for list="{{ lieuxOpts }}" as="lx"><option value="{{ lx.value }}">{{ lx.label }}</option></sc-for>
+              </select>
+              <sc-if value="{{ qrShowModele }}"><select aria-label="Filtrer par modèle" value="{{ qrModele }}" onChange="{{ onQrModele }}" style="height:46px;padding:0 12px;background:rgb(255,255,255);border:0;box-shadow:inset 0 0 0 1px rgba(0,0,0,.2);color:rgb(0,0,0);font-size:14px">
+                <option value="tous">Tous les modèles</option>
+                <sc-for list="{{ qrModeleOpts }}" as="qm"><option value="{{ qm.value }}">{{ qm.value }}</option></sc-for>
+              </select></sc-if>
+              <sc-if value="{{ qrShowLot }}"><select aria-label="Filtrer par lot" value="{{ qrLot }}" onChange="{{ onQrLot }}" style="height:46px;padding:0 12px;background:rgb(255,255,255);border:0;box-shadow:inset 0 0 0 1px rgba(0,0,0,.2);color:rgb(0,0,0);font-size:14px">
+                <option value="tous">Tous les lots</option>
+                <sc-for list="{{ qrLotOpts }}" as="ql"><option value="{{ ql.value }}">{{ ql.label }}</option></sc-for>
+              </select></sc-if>
+          </div></sc-if>
+          <div class="bo-no-print" style="margin:0 0 18px;padding:12px 16px;background:rgb(255,251,248);box-shadow:inset 0 0 0 1px rgb(71,29,27);max-width:80ch">
+            <p style="margin:0;font-size:13px;line-height:20px;color:rgb(71,29,27)"><strong style="font-weight:600">Codes d'activation confidentiels.</strong> Ils figurent sur les certificats imprimés et dans les exports : gardez-les hors de vue du public avant la remise en main propre. Chaque consultation, impression et export est inscrit au journal d'audit.</p>
+          </div>
+          <sc-if value="{{ qrHasAny }}">
+            <div class="bo-no-print" style="display:flex;align-items:center;gap:6px 22px;flex-wrap:wrap;margin-bottom:18px;font-size:13px;color:rgb(70,70,70)">
+              <span>{{ qrCountLabel }}</span>
+              <sc-if value="{{ qrCanFilter }}"><button type="button" class="bo-hit" onClick="{{ qrSelectAll }}" style="background:none;border:0;padding:0;color:rgb(71,29,27);cursor:pointer;border-bottom:1px solid rgb(71,29,27);display:inline-block;line-height:18px;font-family:inherit;font-size:13px">Tout sélectionner</button><button type="button" class="bo-hit" onClick="{{ qrSelectNone }}" style="background:none;border:0;padding:0;color:rgb(71,29,27);cursor:pointer;border-bottom:1px solid rgb(71,29,27);display:inline-block;line-height:18px;font-family:inherit;font-size:13px">Tout désélectionner</button></sc-if>
+              <button type="button" class="bo-hit" onClick="{{ qrTogglePreview }}" aria-expanded="{{ qrPreviewOpen }}" style="background:none;border:0;padding:0;color:rgb(71,29,27);cursor:pointer;border-bottom:1px solid rgb(71,29,27);display:inline-block;line-height:18px;font-family:inherit;font-size:13px">{{ qrPreviewLabel }}</button>
+              <button type="button" class="bo-hit" onClick="{{ qrToggleCodes }}" style="background:none;border:0;padding:0;color:rgb(71,29,27);cursor:pointer;border-bottom:1px solid rgb(71,29,27);display:inline-block;line-height:18px;font-family:inherit;font-size:13px">{{ qrCodesLabel }}</button>
+            </div>
+          </sc-if>
+          <sc-if value="{{ qrPreviewOpen }}">
+            <div class="bo-no-print" style="margin:0 0 22px;padding:20px;background:rgb(252,249,248);box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)">
+              <p style="margin:0 0 12px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:rgb(94,94,94)">Aperçu : le certificat tel qu'il sera imprimé ou exporté en Word</p>
+              <div class="bo-qr-cert bo-qr-cert-on">
+                <p class="cert-brand">CAROLE SESSEGNON</p>
+                <p class="cert-title">CERTIFICAT / CERTIFICATE</p>
+                <p>Cette création est une pièce<br>authentique de<br>CAROLE SESSEGNON.</p>
+                <p>This creation is an authentic piece of<br>CAROLE SESSEGNON.</p>
+                <p>numéro de série / serial number<br><span class="cert-val">{{ qrFirst.serie }}</span></p>
+                <p>code d'activation / activation code<br><span class="cert-val">{{ qrFirst.code }}</span></p>
+                <img src="{{ qrFirst.qrDataUrl }}" alt="">
+                <p>Scannez ce code pour accéder au<br>passeport numérique de votre pièce.</p>
+                <p>Scan this code to access the digital<br>passport of your piece.</p>
+              </div>
+            </div>
+          </sc-if>
           <sc-if value="{{ noQrPieces }}">
-            <p style="margin:0;font-size:14px;color:rgb(94,94,94)">{{ noQrText }}</p>
+            <div class="bo-no-print">
+              <p style="margin:0;font-size:14px;color:rgb(94,94,94)">{{ noQrText }}</p>
+              <sc-if value="{{ noQrNoPieces }}"><button type="button" onClick="{{ openLot }}" style="margin-top:6px;background:none;border:0;padding:0;color:rgb(71,29,27);cursor:pointer;border-bottom:1px solid rgb(71,29,27);display:inline-block;line-height:18px;font-family:inherit;font-size:13px;min-height:44px;display:inline-flex;align-items:center">Générer un lot de pièces</button></sc-if>
+            </div>
           </sc-if>
           <div class="bo-qr-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:20px">
-            <sc-for list="{{ qrPieces }}" as="q" hint-placeholder-count="4">
-              <div class="bo-qr-card" style="background:rgb(255,255,255);box-shadow:inset 0 0 0 1px rgba(0,0,0,.12);padding:20px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center">
-                <div class="bo-qr-screen" style="display:flex;flex-direction:column;align-items:center;gap:10px">
+            <sc-for list="{{ qrCards }}" as="q" hint-placeholder-count="4">
+              <div class="{{ q.cardClass }}" style="background:rgb(255,255,255);box-shadow:inset 0 0 0 1px rgba(0,0,0,.12);padding:20px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center">
+                <div class="bo-qr-screen" style="display:flex;flex-direction:column;align-items:center;gap:10px;width:100%">
+                  <sc-if value="{{ qrCanFilter }}"><label style="display:flex;align-items:center;gap:8px;align-self:flex-start;font-size:12px;color:rgb(94,94,94);cursor:pointer;min-height:32px"><input type="checkbox" checked="{{ q.checked }}" onChange="{{ q.toggle }}" aria-label="Inclure {{ q.serie }} dans l'impression et les exports" style="width:18px;height:18px;margin:0;accent-color:rgb(71,29,27)">Inclure</label></sc-if>
                   <div>
                     <p style="margin:0;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:rgb(94,94,94)">{{ q.reference }}</p>
                     <p style="margin:2px 0 0;font-family:var(--font-display);font-size:18px;color:rgb(71,29,27)">{{ q.modele }}</p>
+                    <p style="margin:4px 0 0;font-size:12px;color:rgb(94,94,94)">{{ q.detail }}</p>
                   </div>
                   <img src="{{ q.qrDataUrl }}" alt="QR code d'authentification — {{ q.serie }}" width="140" height="140" style="width:140px;height:140px;image-rendering:pixelated">
                   <p style="margin:0;font-size:13px;letter-spacing:.04em;color:rgb(0,0,0);font-variant-numeric:tabular-nums">{{ q.serie }}</p>
-                  <p style="margin:0;font-size:13px;letter-spacing:.04em;color:rgb(70,70,70);font-variant-numeric:tabular-nums">{{ q.code }}</p>
+                  <p style="margin:0;font-size:13px;letter-spacing:.04em;color:rgb(70,70,70);font-variant-numeric:tabular-nums">{{ q.codeScreen }}</p>
                 </div>
                 <div class="bo-qr-cert">
                   <p class="cert-brand">CAROLE SESSEGNON</p>
@@ -2548,7 +2594,7 @@ class Component extends DCLogic {
     teamTab:'membres', auditSearch:'', auditAuteur:'tous',
     viewOrderId:null, orderDraft:{statut:'', tracking:''}, orderErr:{}, orderDeleteOpen:false, orderDeleteReason:'',
     editId:null, form:this._emptyForm(), fieldErr:{}, codeRevealed:false, photoBusy:false, photoErr:'', photoNotice:null, videoBusy:false, videoErr:'',
-    viewPieceId:null, pieceCodeRevealed:false, qrOnlyId:null, qrLieu:'tous', viewPhotoIndex:0,
+    viewPieceId:null, pieceCodeRevealed:false, qrOnlyId:null, qrLieu:'tous', qrModele:'tous', qrLot:'tous', qrOff:{}, qrCodesShown:false, qrPreview:false, viewPhotoIndex:0,
     lotForm:this._emptyLot(), lotErr:{}, lotSource:'',
     flash:'', flashAction:null, saveWarn:false, lotFocus:null, confirm:null,
     meId:ME_ID, invite:null,
@@ -2874,7 +2920,7 @@ class Component extends DCLogic {
   }
 
   go(route, extra){
-    this.setState(Object.assign({route, navOpen:false, registreOpen:false, filtersOpen:false, photoErr:'', photoBusy:false, photoNotice:null, videoErr:'', videoBusy:false, lotFocus:null,
+    this.setState(Object.assign({route, navOpen:false, registreOpen:false, filtersOpen:false, photoErr:'', photoBusy:false, photoNotice:null, videoErr:'', videoBusy:false, lotFocus:null, qrLieu:'tous', qrModele:'tous', qrLot:'tous', qrOff:{}, qrCodesShown:false, qrPreview:false,
       modelePhotoErr:'', modelePhotoBusy:false, modelePhotoNotice:null, modeleVideoErr:'', modeleVideoBusy:false}, extra||{}));
     try{window.scrollTo(0,0);}catch(e){}
   }
@@ -3574,9 +3620,9 @@ class Component extends DCLogic {
     const transitCount = transitList.length;
     const stockTabs = [{key:'stock', label:'Stock'}, {key:'retours', label:'Retours' + (retoursList.length ? ' (' + retoursList.length + ')' : '')}, {key:'transferts', label:'Transferts' + (transitCount ? ' (' + transitCount + ')' : '')}, {key:'inventaire', label:'Inventaire'}];
 
-    const qrList = (() => {
+    const qrBase = (() => {
       if (s.route!=='qr-sheet') return [];
-      const scope = s.qrOnlyId ? decPieces.filter(p => p.id===s.qrOnlyId) : decPieces.filter(p => p.eff==='reserve' && (s.qrLieu==='tous' || lieuOf(p)===s.qrLieu));
+      const scope = s.qrOnlyId ? decPieces.filter(p => p.id===s.qrOnlyId) : decPieces.filter(p => p.eff==='reserve');
       return scope.map(p => {
         let qrDataUrl = '', link = '';
         try {
@@ -3584,9 +3630,14 @@ class Component extends DCLogic {
           const qr = qrcode(0, 'M'); qr.addData(link); qr.make();
           qrDataUrl = qr.createDataURL(5, 8);
         } catch(e) {}
-        return {reference:p.reference||'', modele:p.modele, couleur:p.couleur||'', lieu:lieuOf(p), serie:p.serie, code:p.code, qrDataUrl, link};
+        return {id:p.id, lotId:p.lotId || '', reference:p.reference||'', modele:p.modele, couleur:p.couleur||'', lieu:lieuOf(p), serie:p.serie, code:p.code, qrDataUrl, link};
       });
     })();
+    const qrFiltered = s.qrOnlyId ? qrBase : qrBase.filter(q => (s.qrLieu==='tous' || q.lieu===s.qrLieu) && (s.qrModele==='tous' || q.modele===s.qrModele) && (s.qrLot==='tous' || q.lotId===s.qrLot));
+    const qrList = qrFiltered.filter(q => !s.qrOff[q.id]);
+    const qrModeleOpts = Array.from(new Set(qrBase.map(q => q.modele))).sort().map(m => ({value:m}));
+    const qrLotMap = {}; qrBase.forEach(q => { if (q.lotId) { const l = qrLotMap[q.lotId] = qrLotMap[q.lotId] || {value:q.lotId, n:0, modele:q.modele, ts:parseInt(q.lotId.slice(1), 36)}; l.n += 1; } });
+    const qrLotOpts = Object.values(qrLotMap).sort((a,b) => b.ts - a.ts).map(l => ({value:l.value, label:'Lot du ' + (isNaN(l.ts) ? '' : new Date(l.ts).toLocaleDateString('fr-FR', {day:'numeric', month:'short'}) + ' · ') + l.modele + ' (' + l.n + ')'}));
 
     const navKeys = [
       {key:'dashboard', label:'Tableau de bord', icon:'dashboard'},
@@ -4252,11 +4303,31 @@ class Component extends DCLogic {
       newPiece: () => this.go('piece-form', {editId:null, fieldErr:{}, codeRevealed:false,
         form:Object.assign(this._emptyForm(), {autoIds:true, serie:'', code:genCode(s.pieces)})}),
       openLot: () => this.go('lot-form', {lotForm:this._emptyLot(), lotErr:{}, lotSource:''}),
-      printQrSheet: () => { try { window.print(); } catch(e) {} },
-      qrPieces: qrList, qrLieu: s.qrLieu, qrCanFilter: !s.qrOnlyId, onQrLieu: e => this.setState({qrLieu:e.target.value}),
-      qrCountLabel: s.qrOnlyId ? '1 certificat.' : qrList.length + (qrList.length>1 ? ' certificats' : ' certificat') + (s.qrLieu!=='tous' ? ' · ' + s.qrLieu : '') + '.',
-      noQrPieces: s.route==='qr-sheet' && qrList.length===0,
-      noQrText: s.qrLieu!=='tous' && !s.qrOnlyId ? 'Aucune pièce réservée en fabrication en ' + s.qrLieu + '.' : 'Aucune pièce réservée en fabrication pour le moment : générez un lot avant de préparer des certificats.',
+      printQrSheet: () => {
+        if (!qrList.length) return;
+        this.logAudit('Impression des certificats — ' + qrList.length + ' pièce' + (qrList.length>1 ? 's' : '') + ' (les codes d\'activation figurent sur la page imprimée)');
+        try { window.print(); } catch(e) {}
+      },
+      qrCards: qrFiltered.map(q => ({...q, cardClass: 'bo-qr-card' + (s.qrOff[q.id] ? ' qr-skip' : ''), checked: !s.qrOff[q.id],
+        detail: [q.couleur, q.lieu].filter(Boolean).join(' · '), codeScreen: s.qrCodesShown ? q.code : '••••-••••',
+        toggle: () => this.setState(st => ({qrOff:Object.assign({}, st.qrOff, {[q.id]: !st.qrOff[q.id]})}))})),
+      qrLieu: s.qrLieu, qrModele: s.qrModele, qrLot: s.qrLot, qrCanFilter: !s.qrOnlyId,
+      onQrLieu: e => this.setState({qrLieu:e.target.value}), onQrModele: e => this.setState({qrModele:e.target.value}), onQrLot: e => this.setState({qrLot:e.target.value}),
+      qrModeleOpts, qrShowModele: qrModeleOpts.length>1, qrLotOpts, qrShowLot: qrLotOpts.length>1,
+      qrHasAny: qrFiltered.length>0, qrNone: qrList.length===0, qrBtnOpacity: qrList.length===0 ? .4 : 1,
+      qrCountLabel: s.qrOnlyId ? '1 certificat.' : qrList.length + ' sur ' + qrFiltered.length + (qrFiltered.length>1 ? ' certificats sélectionnés.' : ' certificat sélectionné.'),
+      qrSelectAll: () => this.setState({qrOff:{}}),
+      qrSelectNone: () => this.setState({qrOff:Object.fromEntries(qrFiltered.map(q => [q.id, true]))}),
+      qrPreviewOpen: s.qrPreview, qrTogglePreview: () => this.setState(st => ({qrPreview:!st.qrPreview})), qrPreviewLabel: s.qrPreview ? 'Masquer l\'aperçu' : 'Aperçu du certificat',
+      qrFirst: qrFiltered[0] || {}, qrHasFirst: qrFiltered.length>0,
+      qrCodesShown: s.qrCodesShown, qrCodesLabel: s.qrCodesShown ? 'Masquer les codes' : 'Afficher les codes',
+      qrToggleCodes: () => {
+        if (!s.qrCodesShown) this.logAudit('Consultation des codes d\'activation — planche de QR codes (' + qrFiltered.length + ' pièce' + (qrFiltered.length>1 ? 's' : '') + ')');
+        this.setState({qrCodesShown:!s.qrCodesShown});
+      },
+      noQrPieces: s.route==='qr-sheet' && qrFiltered.length===0,
+      noQrText: !s.qrOnlyId && qrBase.length>0 ? 'Aucune pièce ne correspond à ces filtres.' : 'Aucune pièce réservée en fabrication pour le moment.',
+      noQrNoPieces: !s.qrOnlyId && qrBase.length===0,
       exportQrWord: () => this.exportQrWord(qrList), exportQrExcel: () => this.exportQrExcel(qrList),
       registreOpen: s.registreOpen,
       registreChevron: s.registreOpen ? 'rotate(180deg)' : 'none',
