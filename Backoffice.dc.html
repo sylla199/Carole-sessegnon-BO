@@ -1088,11 +1088,20 @@
         <sc-if value="{{ isQrSheet }}">
           <div class="bo-no-print" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:22px">
             <button type="button" onClick="{{ goPieces }}" style="background:none;border:0;padding:0;color:rgb(94,94,94);cursor:pointer;font-size:13px;min-height:44px;display:inline-flex;align-items:center">← Retour aux pièces</button>
-            <x-import component-from-global-scope="CaroleSessegnonDesignSystem_d86b2c.Button" variant="primary" onClick="{{ printQrSheet }}" dc-props="{{ btnUpperSm }}" hint-size="auto,46px">Imprimer</x-import>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+              <sc-if value="{{ qrCanFilter }}"><select aria-label="Imprimer les pièces d'un lieu de stock" value="{{ qrLieu }}" onChange="{{ onQrLieu }}" style="height:46px;padding:0 12px;background:rgb(255,255,255);border:0;box-shadow:inset 0 0 0 1px rgba(0,0,0,.2);color:rgb(0,0,0);font-size:14px">
+                <option value="tous">Tous les lieux de stock</option>
+                <sc-for list="{{ lieuxOpts }}" as="lx"><option value="{{ lx.value }}">{{ lx.label }}</option></sc-for>
+              </select></sc-if>
+              <button type="button" onClick="{{ exportQrWord }}" style="height:46px;padding:0 18px;background:rgb(255,255,255);border:0;cursor:pointer;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:rgb(71,29,27);box-shadow:inset 0 0 0 1px rgb(71,29,27);font-family:inherit">Word</button>
+              <button type="button" onClick="{{ exportQrExcel }}" style="height:46px;padding:0 18px;background:rgb(255,255,255);border:0;cursor:pointer;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:rgb(71,29,27);box-shadow:inset 0 0 0 1px rgb(71,29,27);font-family:inherit">Excel</button>
+              <x-import component-from-global-scope="CaroleSessegnonDesignSystem_d86b2c.Button" variant="primary" onClick="{{ printQrSheet }}" dc-props="{{ btnUpperSm }}" hint-size="auto,46px">Imprimer / PDF</x-import>
+            </div>
           </div>
+          <p class="bo-no-print" style="margin:0 0 8px;font-size:13px;color:rgb(94,94,94)">{{ qrCountLabel }} Pour un PDF : « Imprimer / PDF », puis « Enregistrer au format PDF » comme destination.</p>
           <p class="bo-no-print" style="margin:0 0 22px;font-size:13px;line-height:20px;color:rgb(94,94,94);max-width:64ch">Numéro de série, code d'activation et QR code vers la page d'authentification. Le code d'activation quitte le back-office sur cette planche — gardez-la hors de vue du public avant la remise en main propre.</p>
           <sc-if value="{{ noQrPieces }}">
-            <p style="margin:0;font-size:14px;color:rgb(94,94,94)">Aucune pièce réservée en fabrication pour le moment : générez un lot avant de préparer des certificats.</p>
+            <p style="margin:0;font-size:14px;color:rgb(94,94,94)">{{ noQrText }}</p>
           </sc-if>
           <div class="bo-qr-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:20px">
             <sc-for list="{{ qrPieces }}" as="q" hint-placeholder-count="4">
@@ -2539,7 +2548,7 @@ class Component extends DCLogic {
     teamTab:'membres', auditSearch:'', auditAuteur:'tous',
     viewOrderId:null, orderDraft:{statut:'', tracking:''}, orderErr:{}, orderDeleteOpen:false, orderDeleteReason:'',
     editId:null, form:this._emptyForm(), fieldErr:{}, codeRevealed:false, photoBusy:false, photoErr:'', photoNotice:null, videoBusy:false, videoErr:'',
-    viewPieceId:null, pieceCodeRevealed:false, qrOnlyId:null, viewPhotoIndex:0,
+    viewPieceId:null, pieceCodeRevealed:false, qrOnlyId:null, qrLieu:'tous', viewPhotoIndex:0,
     lotForm:this._emptyLot(), lotErr:{}, lotSource:'',
     flash:'', flashAction:null, saveWarn:false, lotFocus:null, confirm:null,
     meId:ME_ID, invite:null,
@@ -3107,6 +3116,61 @@ class Component extends DCLogic {
     this.setState({authed:true, loginErr:'', loginInfo:'', meId:ME_ID});
   }
 
+  // Exports des certificats : Word (.doc, mise en page 2 × 2 avec QR codes) et Excel (.xls, une ligne par pièce).
+  _download(filename, mime, content){
+    const blob = new Blob([content], {type:mime});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = filename; document.body.appendChild(a); a.click();
+    setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 100);
+  }
+  exportQrWord(list){
+    if (!list.length) { this.showFlash('Aucun certificat à exporter.', 5000); return; }
+    const esc = t => String(t==null ? '' : t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    const parts = [];
+    const cell = (q, i) => {
+      const m = /^data:([^;]+);base64,(.*)$/.exec(q.qrDataUrl || '');
+      const loc = 'qr' + i + '.' + (m ? m[1].split('/')[1] : 'gif');
+      if (m) parts.push({loc, type:m[1], data:m[2]});
+      return '<td style="width:50%;height:128mm;border:.5pt dashed #999999;text-align:center;vertical-align:middle;padding:8mm 6mm;font-family:Arial,sans-serif;font-size:9pt;color:#471d1b">'
+        + '<p style="font-size:13pt;margin:0 0 6pt">CAROLE SESSEGNON</p><p style="font-size:12pt;font-weight:bold;margin:0 0 8pt">CERTIFICAT / CERTIFICATE</p>'
+        + '<p style="margin:0 0 6pt">Cette création est une pièce<br>authentique de<br>CAROLE SESSEGNON.</p>'
+        + '<p style="margin:0 0 6pt">This creation is an authentic piece of<br>CAROLE SESSEGNON.</p>'
+        + '<p style="margin:0 0 4pt">numéro de série / serial number<br><b style="font-size:11pt">' + esc(q.serie) + '</b></p>'
+        + '<p style="margin:0 0 6pt">code d\'activation / activation code<br><b style="font-size:11pt">' + esc(q.code) + '</b></p>'
+        + (m ? '<p style="margin:0 0 6pt"><img src="' + loc + '" width="106" height="106"></p>' : '')
+        + '<p style="margin:0 0 4pt">Scannez ce code pour accéder au<br>passeport numérique de votre pièce.</p>'
+        + '<p style="margin:0">Scan this code to access the digital<br>passport of your piece.</p></td>';
+    };
+    let rows = '';
+    for (let i = 0; i < list.length; i += 2) {
+      rows += '<tr' + ((i/2) % 2 === 1 && i + 2 < list.length ? ' style="page-break-after:always"' : '') + '>' + cell(list[i], i) + (list[i+1] ? cell(list[i+1], i+1) : '<td style="width:50%"></td>') + '</tr>';
+    }
+    const html = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>Certificats</title>'
+      + '<style>@page{size:21cm 29.7cm;margin:1cm}table{border-collapse:collapse;width:100%}</style></head><body><table>' + rows + '</table></body></html>';
+    const B = 'CS_BOUNDARY_' + Date.now();
+    let mime = 'MIME-Version: 1.0\r\nContent-Type: multipart/related; boundary="' + B + '"; type="text/html"\r\n\r\n';
+    mime += '--' + B + '\r\nContent-Type: text/html; charset="utf-8"\r\nContent-Location: file:///certificats.htm\r\nContent-Transfer-Encoding: base64\r\n\r\n' + btoa(unescape(encodeURIComponent(html))).replace(/(.{76})/g, '$1\r\n') + '\r\n';
+    parts.forEach(p => { mime += '--' + B + '\r\nContent-Type: ' + p.type + '\r\nContent-Location: file:///' + p.loc + '\r\nContent-Transfer-Encoding: base64\r\n\r\n' + p.data.replace(/(.{76})/g, '$1\r\n') + '\r\n'; });
+    mime += '--' + B + '--';
+    this._download('certificats-carole-sessegnon.doc', 'application/msword', mime);
+    this.logAudit('Export des certificats (Word) — ' + list.length + ' pièce' + (list.length>1 ? 's' : '') + (this.state.qrLieu!=='tous' && !this.state.qrOnlyId ? ' · ' + this.state.qrLieu : ''));
+    this.showFlash('Fichier Word généré : ' + list.length + ' certificat' + (list.length>1 ? 's' : '') + '. Il contient les codes d\'activation : ne le diffusez pas.', 7000);
+  }
+  exportQrExcel(list){
+    if (!list.length) { this.showFlash('Aucun certificat à exporter.', 5000); return; }
+    const esc = t => String(t==null ? '' : t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    const row = cells => '<Row>' + cells.map(c => '<Cell><Data ss:Type="String">' + esc(c) + '</Data></Cell>').join('') + '</Row>';
+    const xml = '<?xml version="1.0" encoding="UTF-8"?><?mso-application progid="Excel.Sheet"?>'
+      + '<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet"><Worksheet ss:Name="Certificats"><Table>'
+      + row(['Référence','Modèle','Couleur','Lieu de stock','Numéro de série','Code d\'activation','Lien du QR code'])
+      + list.map(q => row([q.reference, q.modele, q.couleur, q.lieu, q.serie, q.code, q.link])).join('')
+      + '</Table></Worksheet></Workbook>';
+    this._download('certificats-carole-sessegnon.xls', 'application/vnd.ms-excel', xml);
+    this.logAudit('Export des certificats (Excel) — ' + list.length + ' pièce' + (list.length>1 ? 's' : '') + (this.state.qrLieu!=='tous' && !this.state.qrOnlyId ? ' · ' + this.state.qrLieu : ''));
+    this.showFlash('Fichier Excel généré : ' + list.length + ' ligne' + (list.length>1 ? 's' : '') + '. Il contient les codes d\'activation : ne le diffusez pas.', 7000);
+  }
+
   downloadCsv(filename, rows){
     const csv = rows.map(r => r.map(c => '"' + String(c).replace(/"/g,'""') + '"').join(',')).join('\n');
     const blob = new Blob(['﻿' + csv], {type:'text/csv;charset=utf-8;'});
@@ -3509,6 +3573,20 @@ class Component extends DCLogic {
       serials: m.serials.slice(0, 6).join(', ') + (m.serials.length>6 ? '…' : '')}));
     const transitCount = transitList.length;
     const stockTabs = [{key:'stock', label:'Stock'}, {key:'retours', label:'Retours' + (retoursList.length ? ' (' + retoursList.length + ')' : '')}, {key:'transferts', label:'Transferts' + (transitCount ? ' (' + transitCount + ')' : '')}, {key:'inventaire', label:'Inventaire'}];
+
+    const qrList = (() => {
+      if (s.route!=='qr-sheet') return [];
+      const scope = s.qrOnlyId ? decPieces.filter(p => p.id===s.qrOnlyId) : decPieces.filter(p => p.eff==='reserve' && (s.qrLieu==='tous' || lieuOf(p)===s.qrLieu));
+      return scope.map(p => {
+        let qrDataUrl = '', link = '';
+        try {
+          link = 'https://authentification.carole-sessegnon.com/verifier?serie=' + encodeURIComponent(p.serie) + '&code=' + encodeURIComponent(p.code);
+          const qr = qrcode(0, 'M'); qr.addData(link); qr.make();
+          qrDataUrl = qr.createDataURL(5, 8);
+        } catch(e) {}
+        return {reference:p.reference||'', modele:p.modele, couleur:p.couleur||'', lieu:lieuOf(p), serie:p.serie, code:p.code, qrDataUrl, link};
+      });
+    })();
 
     const navKeys = [
       {key:'dashboard', label:'Tableau de bord', icon:'dashboard'},
@@ -4175,20 +4253,11 @@ class Component extends DCLogic {
         form:Object.assign(this._emptyForm(), {autoIds:true, serie:'', code:genCode(s.pieces)})}),
       openLot: () => this.go('lot-form', {lotForm:this._emptyLot(), lotErr:{}, lotSource:''}),
       printQrSheet: () => { try { window.print(); } catch(e) {} },
-      qrPieces: (() => {
-        if (s.route!=='qr-sheet') return [];
-        const scope = s.qrOnlyId ? decPieces.filter(p => p.id===s.qrOnlyId) : decPieces.filter(p => p.eff==='reserve');
-        return scope.map(p => {
-          let qrDataUrl = '';
-          try {
-            const link = 'https://authentification.carole-sessegnon.com/verifier?serie=' + encodeURIComponent(p.serie) + '&code=' + encodeURIComponent(p.code);
-            const qr = qrcode(0, 'M'); qr.addData(link); qr.make();
-            qrDataUrl = qr.createDataURL(5, 8);
-          } catch(e) {}
-          return {reference:p.reference||'', modele:p.modele, serie:p.serie, code:p.code, qrDataUrl};
-        });
-      })(),
-      noQrPieces: s.route==='qr-sheet' && !s.qrOnlyId && decPieces.filter(p => p.eff==='reserve').length===0,
+      qrPieces: qrList, qrLieu: s.qrLieu, qrCanFilter: !s.qrOnlyId, onQrLieu: e => this.setState({qrLieu:e.target.value}),
+      qrCountLabel: s.qrOnlyId ? '1 certificat.' : qrList.length + (qrList.length>1 ? ' certificats' : ' certificat') + (s.qrLieu!=='tous' ? ' · ' + s.qrLieu : '') + '.',
+      noQrPieces: s.route==='qr-sheet' && qrList.length===0,
+      noQrText: s.qrLieu!=='tous' && !s.qrOnlyId ? 'Aucune pièce réservée en fabrication en ' + s.qrLieu + '.' : 'Aucune pièce réservée en fabrication pour le moment : générez un lot avant de préparer des certificats.',
+      exportQrWord: () => this.exportQrWord(qrList), exportQrExcel: () => this.exportQrExcel(qrList),
       registreOpen: s.registreOpen,
       registreChevron: s.registreOpen ? 'rotate(180deg)' : 'none',
       toggleRegistre: () => this.setState(st => ({registreOpen:!st.registreOpen})),
