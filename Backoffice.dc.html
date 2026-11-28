@@ -67,7 +67,10 @@
   /* Champ relié au catalogue (datalist) : chevron toujours visible, pas seulement au survol/focus */
   .bo-combo{position:relative}
   .bo-combo input{padding-right:40px !important}
-  .bo-combo-arrow{position:absolute;right:16px;top:50%;transform:translateY(-50%);pointer-events:none;color:rgb(94,94,94)}
+  .bo-combo-arrow{display:none;position:absolute;right:16px;top:50%;transform:translateY(-50%);pointer-events:none;color:rgb(94,94,94)}
+  /* Un seul chevron : celui du champ. La flèche native du navigateur (datalist) est rendue invisible, tout en restant cliquable. */
+  input[list]{padding-right:40px !important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6' fill='none' stroke='%235e5e5e' stroke-width='1.2'%3E%3Cpath d='M1 1l4 4 4-4'/%3E%3C/svg%3E") !important;background-repeat:no-repeat !important;background-position:right 16px center !important;background-size:10px 6px !important}
+  input[list]::-webkit-calendar-picker-indicator{opacity:0;cursor:pointer;width:32px}
   .bo-split{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:24px;align-items:start;max-width:1180px}
   @media (max-width:1100px){.bo-split{grid-template-columns:minmax(0,1fr)}}
   @media (max-width:900px){
