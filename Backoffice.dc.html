@@ -1121,24 +1121,30 @@
           <sc-if value="{{ qrHasAny }}">
             <div class="bo-no-print" style="display:flex;align-items:center;gap:6px 22px;flex-wrap:wrap;margin-bottom:18px;font-size:13px;color:rgb(70,70,70)">
               <span>{{ qrCountLabel }}</span>
-              <sc-if value="{{ qrCanFilter }}"><button type="button" class="bo-hit" onClick="{{ qrSelectAll }}" style="background:none;border:0;padding:0;color:rgb(71,29,27);cursor:pointer;border-bottom:1px solid rgb(71,29,27);display:inline-block;line-height:18px;font-family:inherit;font-size:13px">Tout sélectionner</button><button type="button" class="bo-hit" onClick="{{ qrSelectNone }}" style="background:none;border:0;padding:0;color:rgb(71,29,27);cursor:pointer;border-bottom:1px solid rgb(71,29,27);display:inline-block;line-height:18px;font-family:inherit;font-size:13px">Tout désélectionner</button></sc-if>
-              <button type="button" class="bo-hit" onClick="{{ qrTogglePreview }}" aria-expanded="{{ qrPreviewOpen }}" style="background:none;border:0;padding:0;color:rgb(71,29,27);cursor:pointer;border-bottom:1px solid rgb(71,29,27);display:inline-block;line-height:18px;font-family:inherit;font-size:13px">{{ qrPreviewLabel }}</button>
+              <sc-if value="{{ qrCanSelectAll }}"><button type="button" class="bo-hit" onClick="{{ qrSelectAll }}" style="background:none;border:0;padding:0;color:rgb(71,29,27);cursor:pointer;border-bottom:1px solid rgb(71,29,27);display:inline-block;line-height:18px;font-family:inherit;font-size:13px">Tout sélectionner</button></sc-if><sc-if value="{{ qrCanSelectNone }}"><button type="button" class="bo-hit" onClick="{{ qrSelectNone }}" style="background:none;border:0;padding:0;color:rgb(71,29,27);cursor:pointer;border-bottom:1px solid rgb(71,29,27);display:inline-block;line-height:18px;font-family:inherit;font-size:13px">Tout désélectionner</button></sc-if>
+              <button type="button" class="bo-hit" onClick="{{ qrOpenPreview }}" aria-haspopup="dialog" style="background:none;border:0;padding:0;color:rgb(71,29,27);cursor:pointer;border-bottom:1px solid rgb(71,29,27);display:inline-block;line-height:18px;font-family:inherit;font-size:13px">Aperçu du certificat</button>
               <button type="button" class="bo-hit" onClick="{{ qrToggleCodes }}" style="background:none;border:0;padding:0;color:rgb(71,29,27);cursor:pointer;border-bottom:1px solid rgb(71,29,27);display:inline-block;line-height:18px;font-family:inherit;font-size:13px">{{ qrCodesLabel }}</button>
             </div>
           </sc-if>
           <sc-if value="{{ qrPreviewOpen }}">
-            <div class="bo-no-print" style="margin:0 0 22px;padding:20px;background:rgb(252,249,248);box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)">
-              <p style="margin:0 0 12px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:rgb(94,94,94)">Aperçu : le certificat tel qu'il sera imprimé ou exporté en Word</p>
-              <div class="bo-qr-cert bo-qr-cert-on">
-                <p class="cert-brand">CAROLE SESSEGNON</p>
-                <p class="cert-title">CERTIFICAT / CERTIFICATE</p>
-                <p>Cette création est une pièce<br>authentique de<br>CAROLE SESSEGNON.</p>
-                <p>This creation is an authentic piece of<br>CAROLE SESSEGNON.</p>
-                <p>numéro de série / serial number<br><span class="cert-val">{{ qrFirst.serie }}</span></p>
-                <p>code d'activation / activation code<br><span class="cert-val">{{ qrFirst.code }}</span></p>
-                <img src="{{ qrFirst.qrDataUrl }}" alt="">
-                <p>Scannez ce code pour accéder au<br>passeport numérique de votre pièce.</p>
-                <p>Scan this code to access the digital<br>passport of your piece.</p>
+            <div class="bo-no-print" onClick="{{ qrClosePreview }}" style="position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto">
+              <div role="dialog" aria-modal="true" aria-labelledby="bo-qr-preview-title" onClick="{{ stopClick }}" style="width:100%;max-width:440px;max-height:calc(100vh - 40px);overflow:auto;background:rgb(255,255,255);padding:clamp(20px,4vw,28px);animation:bo-in .2s ease">
+                <p id="bo-qr-preview-title" style="margin:0 0 4px;font-family:var(--font-display);font-size:22px;color:rgb(71,29,27)">Aperçu du certificat</p>
+                <p style="margin:0 0 16px;font-size:13px;line-height:20px;color:rgb(94,94,94)">Tel qu'il sera imprimé ou exporté en Word, ici avec la première pièce de la liste.</p>
+                <div class="bo-qr-cert bo-qr-cert-on">
+                  <p class="cert-brand">CAROLE SESSEGNON</p>
+                  <p class="cert-title">CERTIFICAT / CERTIFICATE</p>
+                  <p>Cette création est une pièce<br>authentique de<br>CAROLE SESSEGNON.</p>
+                  <p>This creation is an authentic piece of<br>CAROLE SESSEGNON.</p>
+                  <p>numéro de série / serial number<br><span class="cert-val">{{ qrFirst.serie }}</span></p>
+                  <p>code d'activation / activation code<br><span class="cert-val">{{ qrFirstCode }}</span></p>
+                  <img src="{{ qrFirst.qrDataUrl }}" alt="">
+                  <p>Scannez ce code pour accéder au<br>passeport numérique de votre pièce.</p>
+                  <p>Scan this code to access the digital<br>passport of your piece.</p>
+                </div>
+                <div class="bo-modal-actions" style="display:flex;justify-content:flex-end;margin-top:20px">
+                  <button type="button" data-qr-preview-close onClick="{{ qrClosePreview }}" style="height:46px;padding:0 24px;background:transparent;border:0;box-shadow:inset 0 0 0 2px rgb(71,29,27);color:rgb(71,29,27);cursor:pointer;font-weight:700;font-size:13px;letter-spacing:.08em;text-transform:uppercase;font-family:inherit">Fermer</button>
+                </div>
               </div>
             </div>
           </sc-if>
@@ -2776,7 +2782,7 @@ class Component extends DCLogic {
     this._onKey = e => {
       // Piège le Tab à l'intérieur de la boîte de dialogue ouverte (confirmation ou invitation) :
       // sans ça, Tab/Shift+Tab fait sortir le focus vers la page derrière, invisible sous l'overlay.
-      if (e.key === 'Tab' && (this.state.confirm || this.state.invite)) {
+      if (e.key === 'Tab' && (this.state.confirm || this.state.invite || this.state.qrPreview)) {
         const dialog = document.querySelector('[role="dialog"]');
         const focusables = dialog ? Array.from(dialog.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')).filter(el => !el.disabled && el.offsetParent !== null) : [];
         if (focusables.length) {
@@ -2788,6 +2794,7 @@ class Component extends DCLogic {
       }
       if (e.key !== 'Escape') return;
       if (this.state.confirm) this.setState({confirm:null});
+      else if (this.state.qrPreview) this.setState({qrPreview:false});
       else if (this.state.invite) this.setState({invite:null});
       else if (this.state.registreOpen) this.setState({registreOpen:false});
       else if (this.state.navOpen) this.setState({navOpen:false});
@@ -4319,10 +4326,12 @@ class Component extends DCLogic {
       qrModeleOpts, qrShowModele: qrModeleOpts.length>1, qrLotOpts, qrShowLot: qrLotOpts.length>1,
       qrHasAny: qrFiltered.length>0, qrNone: qrList.length===0, qrBtnOpacity: qrList.length===0 ? .4 : 1,
       qrCountLabel: s.qrOnlyId ? '1 certificat.' : qrList.length + ' sur ' + qrFiltered.length + (qrFiltered.length>1 ? ' certificats sélectionnés.' : ' certificat sélectionné.'),
+      qrCanSelectAll: !s.qrOnlyId && qrList.length<qrFiltered.length, qrCanSelectNone: !s.qrOnlyId && qrFiltered.length>0 && qrList.length===qrFiltered.length,
       qrSelectAll: () => this.setState({qrOff:{}}),
       qrSelectNone: () => this.setState({qrOff:Object.fromEntries(qrFiltered.map(q => [q.id, true]))}),
-      qrPreviewOpen: s.qrPreview, qrTogglePreview: () => this.setState(st => ({qrPreview:!st.qrPreview})), qrPreviewLabel: s.qrPreview ? 'Masquer l\'aperçu' : 'Aperçu du certificat',
+      qrPreviewOpen: s.qrPreview, qrOpenPreview: () => { this.setState({qrPreview:true}); setTimeout(() => { try { document.querySelector('[data-qr-preview-close]').focus(); } catch(e) {} }, 30); }, qrClosePreview: () => this.setState({qrPreview:false}),
       qrFirst: qrFiltered[0] || {}, qrHasFirst: qrFiltered.length>0,
+      qrFirstCode: s.qrCodesShown ? ((qrFiltered[0] || {}).code || '') : '••••-••••',
       qrCodesShown: s.qrCodesShown, qrCodesLabel: s.qrCodesShown ? 'Masquer les codes' : 'Afficher les codes',
       qrToggleCodes: () => {
         if (!s.qrCodesShown) this.logAudit('Consultation des codes d\'activation — planche de QR codes (' + qrFiltered.length + ' pièce' + (qrFiltered.length>1 ? 's' : '') + ')');
