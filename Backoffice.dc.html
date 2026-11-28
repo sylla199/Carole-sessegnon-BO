@@ -1101,6 +1101,7 @@
             </div>
           </div>
           <sc-if value="{{ qrCanFilter }}"><div class="bo-no-print bo-qr-tools" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:18px">
+              <input type="search" aria-label="Rechercher un certificat par numéro de série, modèle ou couleur" value="{{ qrSearch }}" onChange="{{ onQrSearch }}" placeholder="Rechercher : n° de série, modèle, couleur…" style="flex:1 1 260px;min-width:0;height:46px;padding:0 14px;background:rgb(255,255,255);border:0;box-shadow:inset 0 0 0 1px rgba(0,0,0,.2);color:rgb(0,0,0);font-size:14px">
               <select aria-label="Filtrer par lieu de stock" value="{{ qrLieu }}" onChange="{{ onQrLieu }}" style="height:46px;padding:0 12px;background:rgb(255,255,255);border:0;box-shadow:inset 0 0 0 1px rgba(0,0,0,.2);color:rgb(0,0,0);font-size:14px">
                 <option value="tous">Tous les lieux de stock</option>
                 <sc-for list="{{ lieuxOpts }}" as="lx"><option value="{{ lx.value }}">{{ lx.label }}</option></sc-for>
@@ -2594,7 +2595,7 @@ class Component extends DCLogic {
     teamTab:'membres', auditSearch:'', auditAuteur:'tous',
     viewOrderId:null, orderDraft:{statut:'', tracking:''}, orderErr:{}, orderDeleteOpen:false, orderDeleteReason:'',
     editId:null, form:this._emptyForm(), fieldErr:{}, codeRevealed:false, photoBusy:false, photoErr:'', photoNotice:null, videoBusy:false, videoErr:'',
-    viewPieceId:null, pieceCodeRevealed:false, qrOnlyId:null, qrLieu:'tous', qrModele:'tous', qrLot:'tous', qrOff:{}, qrCodesShown:false, qrPreview:false, viewPhotoIndex:0,
+    viewPieceId:null, pieceCodeRevealed:false, qrOnlyId:null, qrSearch:'', qrLieu:'tous', qrModele:'tous', qrLot:'tous', qrOff:{}, qrCodesShown:false, qrPreview:false, viewPhotoIndex:0,
     lotForm:this._emptyLot(), lotErr:{}, lotSource:'',
     flash:'', flashAction:null, saveWarn:false, lotFocus:null, confirm:null,
     meId:ME_ID, invite:null,
@@ -2920,7 +2921,7 @@ class Component extends DCLogic {
   }
 
   go(route, extra){
-    this.setState(Object.assign({route, navOpen:false, registreOpen:false, filtersOpen:false, photoErr:'', photoBusy:false, photoNotice:null, videoErr:'', videoBusy:false, lotFocus:null, qrLieu:'tous', qrModele:'tous', qrLot:'tous', qrOff:{}, qrCodesShown:false, qrPreview:false,
+    this.setState(Object.assign({route, navOpen:false, registreOpen:false, filtersOpen:false, photoErr:'', photoBusy:false, photoNotice:null, videoErr:'', videoBusy:false, lotFocus:null, qrSearch:'', qrLieu:'tous', qrModele:'tous', qrLot:'tous', qrOff:{}, qrCodesShown:false, qrPreview:false,
       modelePhotoErr:'', modelePhotoBusy:false, modelePhotoNotice:null, modeleVideoErr:'', modeleVideoBusy:false}, extra||{}));
     try{window.scrollTo(0,0);}catch(e){}
   }
@@ -3633,7 +3634,8 @@ class Component extends DCLogic {
         return {id:p.id, lotId:p.lotId || '', reference:p.reference||'', modele:p.modele, couleur:p.couleur||'', lieu:lieuOf(p), serie:p.serie, code:p.code, qrDataUrl, link};
       });
     })();
-    const qrFiltered = s.qrOnlyId ? qrBase : qrBase.filter(q => (s.qrLieu==='tous' || q.lieu===s.qrLieu) && (s.qrModele==='tous' || q.modele===s.qrModele) && (s.qrLot==='tous' || q.lotId===s.qrLot));
+    const qrQ = s.qrSearch.trim().toLowerCase();
+    const qrFiltered = s.qrOnlyId ? qrBase : qrBase.filter(q => (!qrQ || [q.serie, q.modele, q.couleur, q.reference, q.lieu].join(' ').toLowerCase().includes(qrQ)) && (s.qrLieu==='tous' || q.lieu===s.qrLieu) && (s.qrModele==='tous' || q.modele===s.qrModele) && (s.qrLot==='tous' || q.lotId===s.qrLot));
     const qrList = qrFiltered.filter(q => !s.qrOff[q.id]);
     const qrModeleOpts = Array.from(new Set(qrBase.map(q => q.modele))).sort().map(m => ({value:m}));
     const qrLotMap = {}; qrBase.forEach(q => { if (q.lotId) { const l = qrLotMap[q.lotId] = qrLotMap[q.lotId] || {value:q.lotId, n:0, modele:q.modele, ts:parseInt(q.lotId.slice(1), 36)}; l.n += 1; } });
@@ -4312,6 +4314,7 @@ class Component extends DCLogic {
         detail: [q.couleur, q.lieu].filter(Boolean).join(' · '), codeScreen: s.qrCodesShown ? q.code : '••••-••••',
         toggle: () => this.setState(st => ({qrOff:Object.assign({}, st.qrOff, {[q.id]: !st.qrOff[q.id]})}))})),
       qrLieu: s.qrLieu, qrModele: s.qrModele, qrLot: s.qrLot, qrCanFilter: !s.qrOnlyId,
+      qrSearch: s.qrSearch, onQrSearch: e => this.setState({qrSearch:e.target.value}),
       onQrLieu: e => this.setState({qrLieu:e.target.value}), onQrModele: e => this.setState({qrModele:e.target.value}), onQrLot: e => this.setState({qrLot:e.target.value}),
       qrModeleOpts, qrShowModele: qrModeleOpts.length>1, qrLotOpts, qrShowLot: qrLotOpts.length>1,
       qrHasAny: qrFiltered.length>0, qrNone: qrList.length===0, qrBtnOpacity: qrList.length===0 ? .4 : 1,
@@ -4326,7 +4329,7 @@ class Component extends DCLogic {
         this.setState({qrCodesShown:!s.qrCodesShown});
       },
       noQrPieces: s.route==='qr-sheet' && qrFiltered.length===0,
-      noQrText: !s.qrOnlyId && qrBase.length>0 ? 'Aucune pièce ne correspond à ces filtres.' : 'Aucune pièce réservée en fabrication pour le moment.',
+      noQrText: !s.qrOnlyId && qrBase.length>0 ? 'Aucune pièce ne correspond à cette recherche ou à ces filtres.' : 'Aucune pièce réservée en fabrication pour le moment.',
       noQrNoPieces: !s.qrOnlyId && qrBase.length===0,
       exportQrWord: () => this.exportQrWord(qrList), exportQrExcel: () => this.exportQrExcel(qrList),
       registreOpen: s.registreOpen,
