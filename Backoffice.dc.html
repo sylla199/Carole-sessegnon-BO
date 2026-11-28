@@ -410,6 +410,10 @@
         <sc-if value="{{ isModeles }}">
           <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:20px">
             <input type="search" aria-label="Rechercher un modèle" value="{{ modeleSearch }}" onChange="{{ setModeleSearch }}" placeholder="Rechercher un modèle, une collection…" style="flex:1 1 320px;min-width:0;height:46px;padding:0 16px;background:rgb(255,255,255);border:0;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15);color:rgb(0,0,0);font-size:14px">
+            <select aria-label="Filtrer par genre" value="{{ modeleGenre }}" onChange="{{ setModeleGenre }}" style="flex:0 0 auto;width:170px;height:46px;padding:0 12px;background:rgb(255,255,255);border:0;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15);color:rgb(0,0,0);font-size:14px">
+              <option value="{{ genreTout }}">Tout</option>
+              <sc-for list="{{ genresOpts }}" as="g"><option value="{{ g.value }}">{{ g.value }}</option></sc-for>
+            </select>
             <x-import component-from-global-scope="CaroleSessegnonDesignSystem_d86b2c.Button" variant="primary" onClick="{{ openModeleNew }}" dc-props="{{ btnUpperSm }}" hint-size="auto,46px">Ajouter un modèle</x-import>
           </div>
           <p style="margin:0 0 10px;font-size:13px;color:rgb(94,94,94)">{{ modelesCount }}</p>
@@ -417,7 +421,7 @@
             <table class="bo-table" style="width:100%;border-collapse:collapse;min-width:720px">
               <thead><tr>
                 <th style="padding:12px 12px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;font-weight:400;color:rgb(94,94,94);text-align:left;border-bottom:1px solid rgba(0,0,0,.1);width:72px"><span style="position:absolute;white-space:nowrap;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Photo</span></th>
-                <th style="padding:12px 12px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;font-weight:400;color:rgb(94,94,94);text-align:left;border-bottom:1px solid rgba(0,0,0,.1)">Modèle</th><th style="padding:12px 12px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;font-weight:400;color:rgb(94,94,94);text-align:left;border-bottom:1px solid rgba(0,0,0,.1)">Collection</th><th style="padding:12px 12px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;font-weight:400;color:rgb(94,94,94);text-align:left;border-bottom:1px solid rgba(0,0,0,.1)">Couleurs</th><th style="padding:12px 12px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;font-weight:400;color:rgb(94,94,94);text-align:left;border-bottom:1px solid rgba(0,0,0,.1)">Au registre</th>
+                <th style="padding:12px 12px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;font-weight:400;color:rgb(94,94,94);text-align:left;border-bottom:1px solid rgba(0,0,0,.1)">Modèle</th><th style="padding:12px 12px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;font-weight:400;color:rgb(94,94,94);text-align:left;border-bottom:1px solid rgba(0,0,0,.1)">Genre</th><th style="padding:12px 12px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;font-weight:400;color:rgb(94,94,94);text-align:left;border-bottom:1px solid rgba(0,0,0,.1)">Collection</th><th style="padding:12px 12px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;font-weight:400;color:rgb(94,94,94);text-align:left;border-bottom:1px solid rgba(0,0,0,.1)">Couleurs</th><th style="padding:12px 12px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;font-weight:400;color:rgb(94,94,94);text-align:left;border-bottom:1px solid rgba(0,0,0,.1)">Au registre</th>
                 <th style="padding:12px 12px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;font-weight:400;color:rgb(94,94,94);text-align:left;border-bottom:1px solid rgba(0,0,0,.1)"><span style="position:absolute;white-space:nowrap;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Actions</span></th>
               </tr></thead>
               <tbody>
@@ -428,6 +432,7 @@
                       <sc-if value="{{ m.noPhoto }}"><svg aria-hidden="true" viewBox="0 0 24 24" style="width:55%;height:55%;opacity:.35" fill="none" stroke="rgb(164,164,164)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l1 12H5L6 8Z"></path><path d="M9 8V6a3 3 0 0 1 6 0v2"></path></svg></sc-if>
                     </div></td>
                     <td data-label="Modèle" style="padding:12px 12px;font-size:13px;color:rgb(70,70,70);border-bottom:1px solid rgba(0,0,0,.06);vertical-align:middle;font-size:15px;color:rgb(0,0,0)">{{ m.nom }}</td>
+                    <td data-label="Genre" style="padding:12px 12px;font-size:13px;color:rgb(70,70,70);border-bottom:1px solid rgba(0,0,0,.06);vertical-align:middle;font-size:13px">{{ m.genreLabel }}</td>
                     <td data-label="Collection" style="padding:12px 12px;font-size:13px;color:rgb(70,70,70);border-bottom:1px solid rgba(0,0,0,.06);vertical-align:middle">{{ m.collectionLabel }}</td>
                     <td data-label="Couleurs" style="padding:12px 12px;font-size:13px;color:rgb(70,70,70);border-bottom:1px solid rgba(0,0,0,.06);vertical-align:middle">{{ m.variantesLabel }}</td>
                     <td data-label="Au registre" style="padding:12px 12px;font-size:13px;color:rgb(70,70,70);border-bottom:1px solid rgba(0,0,0,.06);vertical-align:middle;white-space:nowrap">{{ m.nPiecesLabel }}</td>
@@ -439,7 +444,7 @@
           </div>
           <sc-if value="{{ noModeles }}">
             <div style="margin:0;padding:40px;text-align:center;background:rgb(255,255,255);box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)">
-              <p style="margin:0;font-size:14px;color:rgb(94,94,94)">Aucun modèle pour l'instant.</p>
+              <p style="margin:0;font-size:14px;color:rgb(94,94,94)">{{ noModelesText }}</p>
               <button type="button" onClick="{{ openModeleNew }}" style="margin-top:14px;background:none;border:0;padding:0;color:rgb(71,29,27);cursor:pointer;font-size:13px;border-bottom:1px solid rgb(71,29,27);min-height:44px;display:inline-flex;align-items:center;justify-content:center;margin-left:auto;margin-right:auto">Ajouter un modèle</button>
             </div>
           </sc-if>
@@ -459,6 +464,13 @@
                 </label>
               </div>
               <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:16px">
+                <label style="display:block;font-size:13px;color:rgb(70,70,70)">Genre
+                  <select value="{{ modeleForm.genre }}" onChange="{{ setModele.genre }}" aria-required="true" aria-invalid="{{ modeleInvalid.genre }}" aria-describedby="err-modele-genre" style="margin-top:8px;width:100%;height:52px;padding:0 16px;background:rgb(255,255,255);border:0;color:rgb(0,0,0);box-shadow:{{ modeleShadow.genre }}">
+                    <option value="">Choisir…</option>
+                    <sc-for list="{{ genresOpts }}" as="g"><option value="{{ g.value }}">{{ g.value }}</option></sc-for>
+                  </select>
+                  <sc-if value="{{ modeleFieldErr.genre }}"><span id="err-modele-genre" style="display:block;margin-top:6px;font-size:12px;color:rgb(155,24,33)">{{ modeleFieldErr.genre }}</span></sc-if>
+                </label>
                 <label style="display:block;font-size:13px;color:rgb(70,70,70)">Collection <span style="color:rgb(94,94,94)">(facultatif)</span>
                   <input value="{{ modeleForm.collection }}" onChange="{{ setModele.collection }}" style="margin-top:8px;width:100%;height:52px;padding:0 16px;background:rgb(255,255,255);border:0;box-shadow:inset 0 0 0 1px rgba(0,0,0,.2);color:rgb(0,0,0)">
                 </label>
@@ -2273,22 +2285,22 @@ const SEED_PIECES = [
 // pièces physiques ci-dessus — une pièce garde son modèle et sa couleur en texte libre, le registre
 // n'est pas modifié par ce catalogue, pour ne rien casser de ce qui existe déjà.
 const SEED_MODELES = [
-  {id:'md1', nom:'Huperano', reference:'HUP', collection:'', categorie:'', matiereDefaut:'Cuir de vachette, tannage végétal', prixDefaut:420000,
+  {id:'md1', nom:'Huperano', reference:'HUP', genre:'Femme', collection:'', categorie:'', matiereDefaut:'Cuir de vachette, tannage végétal', prixDefaut:420000,
    description:'', caracteristiques:'', entretien:'', photos:[], videos:[],
    variantes:[{id:'v1', couleur:'Cuir naturel & bordeaux', prix:420000}, {id:'v2', couleur:'Noir Ébène', prix:450000}]},
-  {id:'md2', nom:'Radah', reference:'RAD', collection:'', categorie:'', matiereDefaut:'Cuir bordeaux, doublure daim', prixDefaut:380000,
+  {id:'md2', nom:'Radah', reference:'RAD', genre:'Femme', collection:'', categorie:'', matiereDefaut:'Cuir bordeaux, doublure daim', prixDefaut:380000,
    description:'', caracteristiques:'', entretien:'', photos:[], videos:[],
    variantes:[{id:'v3', couleur:'Bordeaux', prix:380000}]},
-  {id:'md3', nom:'Nafi', reference:'NAF', collection:'', categorie:'', matiereDefaut:'Cuir naturel patiné à la main', prixDefaut:300000,
+  {id:'md3', nom:'Nafi', reference:'NAF', genre:'Femme', collection:'', categorie:'', matiereDefaut:'Cuir naturel patiné à la main', prixDefaut:300000,
    description:'', caracteristiques:'', entretien:'', photos:[], videos:[],
    variantes:[{id:'v4', couleur:'Cuir naturel', prix:300000}]},
-  {id:'md4', nom:'Sikadi', reference:'SIK', collection:'', categorie:'', matiereDefaut:'Cuir grainé, ferrures bronze', prixDefaut:510000,
+  {id:'md4', nom:'Sikadi', reference:'SIK', genre:'Femme', collection:'', categorie:'', matiereDefaut:'Cuir grainé, ferrures bronze', prixDefaut:510000,
    description:'', caracteristiques:'', entretien:'', photos:[], videos:[],
    variantes:[{id:'v5', couleur:'Cuir grainé', prix:510000}]},
-  {id:'md5', nom:'Ayaba', reference:'AYA', collection:'', categorie:'', matiereDefaut:'Cuir tressé, pièce d\'atelier', prixDefaut:450000,
+  {id:'md5', nom:'Ayaba', reference:'AYA', genre:'Femme', collection:'', categorie:'', matiereDefaut:'Cuir tressé, pièce d\'atelier', prixDefaut:450000,
    description:'', caracteristiques:'', entretien:'', photos:[], videos:[],
    variantes:[{id:'v6', couleur:'Cuir tressé', prix:450000}]},
-  {id:'md6', nom:'Wèlè', reference:'WEL', collection:'', categorie:'', matiereDefaut:'Cuir souple, fermoir aimanté', prixDefaut:340000,
+  {id:'md6', nom:'Wèlè', reference:'WEL', genre:'Femme', collection:'', categorie:'', matiereDefaut:'Cuir souple, fermoir aimanté', prixDefaut:340000,
    description:'', caracteristiques:'', entretien:'', photos:[], videos:[],
    variantes:[{id:'v7', couleur:'Cuir souple', prix:340000}]}
 ];
@@ -2309,6 +2321,9 @@ const SEED_ORDERS = [
 // Lieux de stock : où se trouve physiquement chaque pièce. Une pièce sans lieu est en Côte d'Ivoire.
 const LIEUX = ['Côte d\'Ivoire', 'France'];
 const LIEU_DEFAUT = LIEUX[0];
+// Genre d'un modèle du catalogue : sert uniquement au filtrage et à l'affichage côté boutique (jamais répercuté sur la commande). « Tout » est la valeur technique du filtre, pas un genre.
+const GENRES = ['Femme', 'Homme'];
+const GENRE_TOUT = 'Tout';
 const lieuOf = p => (p && p.lieu) || LIEU_DEFAUT;
 // Pays d'une commande : livraison pour les commandes en ligne, champ « pays » pour les ventes hors site.
 const paysOf = o => (o && o.pays) || (o && o.livraison && o.livraison.pays) || '';
@@ -2591,7 +2606,7 @@ class Component extends DCLogic {
     authed:false, loginErr:'', loginInfo:'', route:'dashboard',
     caPeriod:'tout', stockTab:'stock', mouvements:[], trCombo:'', trFrom:LIEUX[0], trTo:LIEUX[1] || LIEUX[0], trCount:'', trSel:null, retourOpen:false, retourMotif:MOTIFS_RETOUR[0], retourNote:'', retourLieux:{}, invCombo:'', invLieu:LIEU_DEFAUT, invCount:'', invSel:null, invMotif:MOTIFS_RETRAIT[0], invNote:'', sidebarWide:true, isMobile:false, navOpen:false,
     pieces:SEED_PIECES, owners:SEED_OWNERS, orders:SEED_ORDERS, team:SEED_TEAM, audit:SEED_AUDIT, modeles:SEED_MODELES,
-    editModeleId:null, modeleForm:this._emptyModele(), modeleFieldErr:{}, modelePhotoBusy:false, modelePhotoErr:'', modelePhotoNotice:null, modeleVideoBusy:false, modeleVideoErr:'', modeleSearch:'',
+    editModeleId:null, modeleForm:this._emptyModele(), modeleFieldErr:{}, modelePhotoBusy:false, modelePhotoErr:'', modelePhotoNotice:null, modeleVideoBusy:false, modeleVideoErr:'', modeleSearch:'', modeleGenre:GENRE_TOUT,
     search:'', statutFilter:'tous', lieuFilter:'tous', sortBy:'recent', registreOpen:false,
     ownerSearch:'', orderSearch:'', orderStatutFilter:'tous', canalFilter:'tous', paysFilter:'tous',
     vente:null, venteErr:{}, venteSearch:'', venteStep:0, venteMax:0,
@@ -2695,7 +2710,7 @@ class Component extends DCLogic {
     const finish = () => { this._loaded = true; if (this._persistPending) { this._persistPending = false; this.persist(); } };
     if (!(saved && Array.isArray(saved.team))) { finish(); return; }
     const pieces = (Array.isArray(saved.pieces) ? saved.pieces : SEED_PIECES).map(migratePiece);
-    const modeles = Array.isArray(saved.modeles) ? saved.modeles : SEED_MODELES;
+    const modeles = (Array.isArray(saved.modeles) ? saved.modeles : SEED_MODELES).map(m => m.genre ? m : Object.assign({}, m, {genre:'Femme'}));
     const needPhotos = [];
     const needVideos = [];
     pieces.forEach(p => {
@@ -2830,7 +2845,7 @@ class Component extends DCLogic {
   _emptyLot(){ return {modele:'', reference:'', prix:'', matiere:'', lieu:LIEU_DEFAUT, annee:String(new Date().getFullYear()),
     variants:[{couleur:'', quantite:'', prix:''}]}; }
   _emptySav(){ return {type:'en_reparation', date:isoToday(), note:'', replacementId:''}; }
-  _emptyModele(){ return {nom:'', reference:'', collection:'', categorie:'', prixDefaut:'', matiereDefaut:'',
+  _emptyModele(){ return {nom:'', reference:'', genre:'', collection:'', categorie:'', prixDefaut:'', matiereDefaut:'',
     description:'', caracteristiques:'', entretien:'', photos:[], videos:[], variantes:[{couleur:'', prix:''}]}; }
   _emptyVente(){ return {canal:'popup', date:isoToday(), evenement:'', pays:LIEU_DEFAUT, pieceIds:[], client:'', email:'', telephone:'', montant:'', paiement:'Espèces', note:''}; }
 
@@ -2976,7 +2991,7 @@ class Component extends DCLogic {
   }
   openModeleEdit(m){
     this.go('modele-form', {editModeleId:m.id, modeleForm:{
-      nom:m.nom, reference:m.reference || '', collection:m.collection || '', categorie:m.categorie || '',
+      nom:m.nom, reference:m.reference || '', genre:m.genre || '', collection:m.collection || '', categorie:m.categorie || '',
       prixDefaut: m.prixDefaut===undefined ? '' : m.prixDefaut, matiereDefaut: m.matiereDefaut || '',
       description:m.description || '', caracteristiques:m.caracteristiques || '', entretien:m.entretien || '',
       photos:(m.photos || []).slice(), videos:(m.videos || []).slice(),
@@ -2986,6 +3001,7 @@ class Component extends DCLogic {
   validateModele(f){
     const err = {};
     if (!f.nom.trim()) err.nom = 'Indiquez le nom du modèle.';
+    if (!GENRES.includes(f.genre)) err.genre = 'Choisissez Femme ou Homme.';
     if (String(f.prixDefaut).trim()!=='' && !(Number(f.prixDefaut) >= 0)) err.prixDefaut = 'Indiquez un montant en FCFA (chiffres uniquement).';
     f.variantes.forEach((v, i) => {
       if (String(v.prix).trim()!=='' && !(Number(v.prix) >= 0)) err['variante' + i] = 'Prix de couleur invalide.';
@@ -3000,7 +3016,7 @@ class Component extends DCLogic {
     const nom = f.nom.trim();
     const reference = (f.reference.trim() || refFromModele(nom)).toUpperCase();
     const variantes = f.variantes.filter(v => v.couleur.trim()).map((v, i) => ({id:v.id || ('v' + Date.now().toString(36) + i), couleur:v.couleur.trim(), prix: String(v.prix).trim()==='' ? '' : Number(v.prix)}));
-    const data = {nom, reference, collection:f.collection.trim(), categorie:f.categorie.trim(),
+    const data = {nom, reference, genre:f.genre, collection:f.collection.trim(), categorie:f.categorie.trim(),
       prixDefaut: String(f.prixDefaut).trim()==='' ? '' : Number(f.prixDefaut), matiereDefaut:f.matiereDefaut.trim(),
       description:f.description.trim(), caracteristiques:f.caracteristiques.trim(), entretien:f.entretien.trim(),
       photos:f.photos || [], videos:f.videos || [], variantes};
@@ -4583,13 +4599,17 @@ class Component extends DCLogic {
           return {...m, hasPhoto:!!mainPh, noPhoto:!mainPh, photoSrc: mainPh ? mainPh.src : '',
             nPieces, nPiecesLabel: nPieces + (nPieces>1 ? ' pièces au registre' : ' pièce au registre'),
             nVariantes: variantes.length,
-            collectionLabel: [m.collection, m.categorie].filter(Boolean).join(' · ') || '—',
+            collectionLabel: [m.collection, m.categorie].filter(Boolean).join(' · ') || '—', genreLabel: m.genre || '—',
             variantesLabel: variantes.length ? variantes.map(v => v.couleur).join(', ') : 'Aucune couleur déclarée',
             open: () => this.openModeleEdit(m)};
         }).sort((a,b) => a.nom.localeCompare(b.nom));
-        const filteredModeles = decModeles.filter(m => !mq || (m.nom+' '+m.collection+' '+m.categorie+' '+m.reference).toLowerCase().includes(mq));
+        const filteredModeles = decModeles.filter(m => (!mq || (m.nom+' '+m.genre+' '+m.collection+' '+m.categorie+' '+m.reference).toLowerCase().includes(mq)) && (s.modeleGenre===GENRE_TOUT || m.genre===s.modeleGenre));
         return {
           modeleSearch: s.modeleSearch, setModeleSearch: e => this.setState({modeleSearch:e.target.value}),
+          modeleGenre: s.modeleGenre, setModeleGenre: e => this.setState({modeleGenre:e.target.value}),
+          genresOpts: GENRES.map(g => ({value:g})), genreTout: GENRE_TOUT,
+          noModelesText: filteredModeles.length===0 ? (mq ? 'Aucun modèle ne correspond à cette recherche.' : s.modeleGenre!==GENRE_TOUT ? '0 modèle ' + s.modeleGenre + ' pour l\'instant.' : 'Aucun modèle pour l\'instant.') : '',
+          noModelesCanAdd: !mq,
           filteredModeles, noModeles: filteredModeles.length===0,
           modelesCount: filteredModeles.length===s.modeles.length ? s.modeles.length + (s.modeles.length>1 ? ' modèles au catalogue' : ' modèle au catalogue')
             : filteredModeles.length + ' sur ' + s.modeles.length + ' modèles',
@@ -4604,10 +4624,10 @@ class Component extends DCLogic {
         const fe = s.modeleFieldErr || {};
         return {
           modeleForm: f, modeleFieldErr: fe, hasModeleFieldErr: Object.keys(fe).length>0, isEditingModele,
-          modeleInvalid: {nom:!!fe.nom, prixDefaut:!!fe.prixDefaut},
-          modeleShadow: {nom: fe.nom ? FIELD_ERR : FIELD_OK, prixDefaut: fe.prixDefaut ? FIELD_ERR : FIELD_OK},
+          modeleInvalid: {nom:!!fe.nom, genre:!!fe.genre, prixDefaut:!!fe.prixDefaut},
+          modeleShadow: {nom: fe.nom ? FIELD_ERR : FIELD_OK, genre: fe.genre ? FIELD_ERR : FIELD_OK, prixDefaut: fe.prixDefaut ? FIELD_ERR : FIELD_OK},
           modeleRefPlaceholder: refFromModele(f.nom) ? 'Ex. ' + refFromModele(f.nom) : 'Ex. HUP',
-          setModele: Object.fromEntries(['nom','reference','collection','categorie','prixDefaut','matiereDefaut','description','caracteristiques','entretien'].map(key => [key, e => {
+          setModele: Object.fromEntries(['nom','reference','genre','collection','categorie','prixDefaut','matiereDefaut','description','caracteristiques','entretien'].map(key => [key, e => {
             const v = e.target.value;
             this.setState(st => {
               const err = Object.assign({}, st.modeleFieldErr); delete err[key];
