@@ -195,6 +195,8 @@
   <div class="bo-shell" style="min-height:100vh;display:grid;grid-template-columns:{{ sidebarCols }};background:rgb(252,249,248);font-family:var(--font-body);color:rgb(0,0,0)">
 
     <datalist id="bo-modeles-list"><sc-for list="{{ modeleNomsOpts }}" as="mo"><option value="{{ mo.value }}"></option></sc-for></datalist>
+    <datalist id="bo-genres-list"><sc-for list="{{ genresOpts }}" as="g"><option value="{{ g.value }}"></option></sc-for></datalist>
+    <datalist id="bo-categories-list"><sc-for list="{{ categoriesOpts }}" as="ct"><option value="{{ ct.value }}"></option></sc-for></datalist>
 
     <sc-if value="{{ navOpen }}">
       <div class="bo-scrim" onClick="{{ closeNav }}"></div>
@@ -465,17 +467,15 @@
               </div>
               <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:16px">
                 <label style="display:block;font-size:13px;color:rgb(70,70,70)">Genre
-                  <select value="{{ modeleForm.genre }}" onChange="{{ setModele.genre }}" aria-required="true" aria-invalid="{{ modeleInvalid.genre }}" aria-describedby="err-modele-genre" style="margin-top:8px;width:100%;height:52px;padding:0 16px;background:rgb(255,255,255);border:0;color:rgb(0,0,0);box-shadow:{{ modeleShadow.genre }}">
-                    <option value="">Choisir…</option>
-                    <sc-for list="{{ genresOpts }}" as="g"><option value="{{ g.value }}">{{ g.value }}</option></sc-for>
-                  </select>
+                  <input list="bo-genres-list" onClick="{{ openList }}" value="{{ modeleForm.genre }}" onChange="{{ setModele.genre }}" autocomplete="off" placeholder="Femme ou Homme" aria-required="true" aria-invalid="{{ modeleInvalid.genre }}" aria-describedby="err-modele-genre" style="margin-top:8px;width:100%;height:52px;padding:0 16px;background:rgb(255,255,255);border:0;color:rgb(0,0,0);box-shadow:{{ modeleShadow.genre }}">
                   <sc-if value="{{ modeleFieldErr.genre }}"><span id="err-modele-genre" style="display:block;margin-top:6px;font-size:12px;color:rgb(155,24,33)">{{ modeleFieldErr.genre }}</span></sc-if>
                 </label>
                 <label style="display:block;font-size:13px;color:rgb(70,70,70)">Collection <span style="color:rgb(94,94,94)">(facultatif)</span>
                   <input value="{{ modeleForm.collection }}" onChange="{{ setModele.collection }}" style="margin-top:8px;width:100%;height:52px;padding:0 16px;background:rgb(255,255,255);border:0;box-shadow:inset 0 0 0 1px rgba(0,0,0,.2);color:rgb(0,0,0)">
                 </label>
-                <label style="display:block;font-size:13px;color:rgb(70,70,70)">Catégorie <span style="color:rgb(94,94,94)">(facultatif)</span>
-                  <input value="{{ modeleForm.categorie }}" onChange="{{ setModele.categorie }}" style="margin-top:8px;width:100%;height:52px;padding:0 16px;background:rgb(255,255,255);border:0;box-shadow:inset 0 0 0 1px rgba(0,0,0,.2);color:rgb(0,0,0)">
+                <label style="display:block;font-size:13px;color:rgb(70,70,70)">Catégorie
+                  <input list="bo-categories-list" onClick="{{ openList }}" value="{{ modeleForm.categorie }}" onChange="{{ setModele.categorie }}" autocomplete="off" placeholder="Choisir ou saisir" aria-required="true" aria-invalid="{{ modeleInvalid.categorie }}" aria-describedby="err-modele-categorie" style="margin-top:8px;width:100%;height:52px;padding:0 16px;background:rgb(255,255,255);border:0;color:rgb(0,0,0);box-shadow:{{ modeleShadow.categorie }}">
+                  <sc-if value="{{ modeleFieldErr.categorie }}"><span id="err-modele-categorie" style="display:block;margin-top:6px;font-size:12px;color:rgb(155,24,33)">{{ modeleFieldErr.categorie }}</span></sc-if>
                 </label>
               </div>
               <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:16px">
@@ -2324,6 +2324,8 @@ const LIEU_DEFAUT = LIEUX[0];
 // Genre d'un modèle du catalogue : sert uniquement au filtrage et à l'affichage côté boutique (jamais répercuté sur la commande). « Tout » est la valeur technique du filtre, pas un genre.
 const GENRES = ['Femme', 'Homme'];
 const GENRE_TOUT = 'Tout';
+// Catégories proposées en suggestion ; la saisie libre reste possible (nouvelle catégorie).
+const CATEGORIES_SUGGEREES = ['Sacs', 'Pochettes', 'Petite maroquinerie'];
 const lieuOf = p => (p && p.lieu) || LIEU_DEFAUT;
 // Pays d'une commande : livraison pour les commandes en ligne, champ « pays » pour les ventes hors site.
 const paysOf = o => (o && o.pays) || (o && o.livraison && o.livraison.pays) || '';
@@ -3001,7 +3003,8 @@ class Component extends DCLogic {
   validateModele(f){
     const err = {};
     if (!f.nom.trim()) err.nom = 'Indiquez le nom du modèle.';
-    if (!GENRES.includes(f.genre)) err.genre = 'Choisissez Femme ou Homme.';
+    if (!GENRES.find(g => g.toLowerCase()===String(f.genre).trim().toLowerCase())) err.genre = 'Indiquez ou choisissez Femme ou Homme.';
+    if (!f.categorie.trim()) err.categorie = 'Indiquez ou choisissez une catégorie.';
     if (String(f.prixDefaut).trim()!=='' && !(Number(f.prixDefaut) >= 0)) err.prixDefaut = 'Indiquez un montant en FCFA (chiffres uniquement).';
     f.variantes.forEach((v, i) => {
       if (String(v.prix).trim()!=='' && !(Number(v.prix) >= 0)) err['variante' + i] = 'Prix de couleur invalide.';
@@ -3016,7 +3019,7 @@ class Component extends DCLogic {
     const nom = f.nom.trim();
     const reference = (f.reference.trim() || refFromModele(nom)).toUpperCase();
     const variantes = f.variantes.filter(v => v.couleur.trim()).map((v, i) => ({id:v.id || ('v' + Date.now().toString(36) + i), couleur:v.couleur.trim(), prix: String(v.prix).trim()==='' ? '' : Number(v.prix)}));
-    const data = {nom, reference, genre:f.genre, collection:f.collection.trim(), categorie:f.categorie.trim(),
+    const data = {nom, reference, genre:GENRES.find(g => g.toLowerCase()===String(f.genre).trim().toLowerCase()), collection:f.collection.trim(), categorie:f.categorie.trim(),
       prixDefaut: String(f.prixDefaut).trim()==='' ? '' : Number(f.prixDefaut), matiereDefaut:f.matiereDefaut.trim(),
       description:f.description.trim(), caracteristiques:f.caracteristiques.trim(), entretien:f.entretien.trim(),
       photos:f.photos || [], videos:f.videos || [], variantes};
@@ -4311,6 +4314,7 @@ class Component extends DCLogic {
       lieuFilter: s.lieuFilter, setLieuFilter: e => this.setState({lieuFilter:e.target.value}),
       lieuxOpts: LIEUX.map(l => ({value:l, label:l})), paysSuggestions: PAYS_SUGGESTIONS.map(p => ({value:p})),
       modeleNomsOpts: s.modeles.map(m => ({value:m.nom})),
+      categoriesOpts: Array.from(new Set(CATEGORIES_SUGGEREES.concat(s.modeles.map(m => (m.categorie || '').trim()).filter(Boolean)))).map(v => ({value:v})),
       couleurOptsForForm: (s.modeles.find(m => m.nom.trim().toLowerCase()===s.form.modele.trim().toLowerCase())?.variantes || []).map(v => ({value:v.couleur})),
       couleurOptsForLot: (s.modeles.find(m => m.nom.trim().toLowerCase()===(s.lotForm||this._emptyLot()).modele.trim().toLowerCase())?.variantes || []).map(v => ({value:v.couleur})),
       sortBy: s.sortBy, setSortBy: e => this.setState({sortBy:e.target.value}),
@@ -4624,8 +4628,8 @@ class Component extends DCLogic {
         const fe = s.modeleFieldErr || {};
         return {
           modeleForm: f, modeleFieldErr: fe, hasModeleFieldErr: Object.keys(fe).length>0, isEditingModele,
-          modeleInvalid: {nom:!!fe.nom, genre:!!fe.genre, prixDefaut:!!fe.prixDefaut},
-          modeleShadow: {nom: fe.nom ? FIELD_ERR : FIELD_OK, genre: fe.genre ? FIELD_ERR : FIELD_OK, prixDefaut: fe.prixDefaut ? FIELD_ERR : FIELD_OK},
+          modeleInvalid: {nom:!!fe.nom, genre:!!fe.genre, categorie:!!fe.categorie, prixDefaut:!!fe.prixDefaut},
+          modeleShadow: {nom: fe.nom ? FIELD_ERR : FIELD_OK, genre: fe.genre ? FIELD_ERR : FIELD_OK, categorie: fe.categorie ? FIELD_ERR : FIELD_OK, prixDefaut: fe.prixDefaut ? FIELD_ERR : FIELD_OK},
           modeleRefPlaceholder: refFromModele(f.nom) ? 'Ex. ' + refFromModele(f.nom) : 'Ex. HUP',
           setModele: Object.fromEntries(['nom','reference','genre','collection','categorie','prixDefaut','matiereDefaut','description','caracteristiques','entretien'].map(key => [key, e => {
             const v = e.target.value;
