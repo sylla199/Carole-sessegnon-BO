@@ -414,6 +414,12 @@
               <option value="{{ genreTout }}">Tout</option>
               <sc-for list="{{ genresOpts }}" as="g"><option value="{{ g.value }}">{{ g.value }}</option></sc-for>
             </select>
+            <select aria-label="Filtrer par statut de publication" value="{{ modeleStatut }}" onChange="{{ setModeleStatut }}" style="flex:0 0 auto;width:230px;height:46px;padding:0 12px;background:rgb(255,255,255);border:0;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15);color:rgb(0,0,0);font-size:14px">
+              <option value="tous">Tous les statuts</option>
+              <option value="publie">Publiés</option>
+              <option value="brouillon">Brouillons</option>
+              <option value="modifie">Modifications non publiées</option>
+            </select>
             <x-import component-from-global-scope="CaroleSessegnonDesignSystem_d86b2c.Button" variant="primary" onClick="{{ openModeleNew }}" dc-props="{{ btnUpperSm }}" hint-size="auto,46px">Ajouter un modèle</x-import>
           </div>
           <p style="margin:0 0 10px;font-size:13px;color:rgb(94,94,94)">{{ modelesCount }}</p>
@@ -421,7 +427,7 @@
             <table class="bo-table" style="width:100%;border-collapse:collapse;min-width:720px">
               <thead><tr>
                 <th style="padding:12px 12px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;font-weight:400;color:rgb(94,94,94);text-align:left;border-bottom:1px solid rgba(0,0,0,.1);width:72px"><span style="position:absolute;white-space:nowrap;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Photo</span></th>
-                <th style="padding:12px 12px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;font-weight:400;color:rgb(94,94,94);text-align:left;border-bottom:1px solid rgba(0,0,0,.1)">Modèle</th><th style="padding:12px 12px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;font-weight:400;color:rgb(94,94,94);text-align:left;border-bottom:1px solid rgba(0,0,0,.1)">Genre</th><th style="padding:12px 12px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;font-weight:400;color:rgb(94,94,94);text-align:left;border-bottom:1px solid rgba(0,0,0,.1)">Collection</th><th style="padding:12px 12px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;font-weight:400;color:rgb(94,94,94);text-align:left;border-bottom:1px solid rgba(0,0,0,.1)">Couleurs</th><th style="padding:12px 12px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;font-weight:400;color:rgb(94,94,94);text-align:left;border-bottom:1px solid rgba(0,0,0,.1)">Au registre</th>
+                <th style="padding:12px 12px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;font-weight:400;color:rgb(94,94,94);text-align:left;border-bottom:1px solid rgba(0,0,0,.1)">Modèle</th><th style="padding:12px 12px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;font-weight:400;color:rgb(94,94,94);text-align:left;border-bottom:1px solid rgba(0,0,0,.1)">Genre</th><th style="padding:12px 12px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;font-weight:400;color:rgb(94,94,94);text-align:left;border-bottom:1px solid rgba(0,0,0,.1)">Statut</th><th style="padding:12px 12px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;font-weight:400;color:rgb(94,94,94);text-align:left;border-bottom:1px solid rgba(0,0,0,.1)">Collection</th><th style="padding:12px 12px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;font-weight:400;color:rgb(94,94,94);text-align:left;border-bottom:1px solid rgba(0,0,0,.1)">Couleurs</th><th style="padding:12px 12px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;font-weight:400;color:rgb(94,94,94);text-align:left;border-bottom:1px solid rgba(0,0,0,.1)">Au registre</th>
                 <th style="padding:12px 12px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;font-weight:400;color:rgb(94,94,94);text-align:left;border-bottom:1px solid rgba(0,0,0,.1)"><span style="position:absolute;white-space:nowrap;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Actions</span></th>
               </tr></thead>
               <tbody>
@@ -433,10 +439,11 @@
                     </div></td>
                     <td data-label="Modèle" style="padding:12px 12px;font-size:13px;color:rgb(70,70,70);border-bottom:1px solid rgba(0,0,0,.06);vertical-align:middle;font-size:15px;color:rgb(0,0,0)">{{ m.nom }}</td>
                     <td data-label="Genre" style="padding:12px 12px;font-size:13px;color:rgb(70,70,70);border-bottom:1px solid rgba(0,0,0,.06);vertical-align:middle;font-size:13px">{{ m.genreLabel }}</td>
+                    <td data-label="Statut" style="padding:12px 12px;font-size:13px;color:rgb(70,70,70);border-bottom:1px solid rgba(0,0,0,.06);vertical-align:middle"><span style="display:inline-block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;padding:4px 9px;background:{{ m.statutBg }};color:{{ m.statutFg }};box-shadow:{{ m.statutShadow }}">{{ m.statutLabel }}</span></td>
                     <td data-label="Collection" style="padding:12px 12px;font-size:13px;color:rgb(70,70,70);border-bottom:1px solid rgba(0,0,0,.06);vertical-align:middle">{{ m.collectionLabel }}</td>
                     <td data-label="Couleurs" style="padding:12px 12px;font-size:13px;color:rgb(70,70,70);border-bottom:1px solid rgba(0,0,0,.06);vertical-align:middle">{{ m.variantesLabel }}</td>
                     <td data-label="Au registre" style="padding:12px 12px;font-size:13px;color:rgb(70,70,70);border-bottom:1px solid rgba(0,0,0,.06);vertical-align:middle;white-space:nowrap">{{ m.nPiecesLabel }}</td>
-                    <td style="padding:12px 12px;font-size:13px;color:rgb(70,70,70);border-bottom:1px solid rgba(0,0,0,.06);vertical-align:middle;text-align:right"><button type="button" onClick="{{ m.open }}" aria-label="Ouvrir le modèle {{ m.nom }}" style="background:none;border:0;padding:0;min-width:44px;justify-content:center;color:rgb(71,29,27);cursor:pointer;font-size:13px;border-bottom:1px solid rgb(71,29,27);min-height:44px;display:inline-flex;align-items:center;font-family:inherit">Ouvrir</button></td>
+                    <td style="white-space:nowrap;padding:12px 12px;font-size:13px;color:rgb(70,70,70);border-bottom:1px solid rgba(0,0,0,.06);vertical-align:middle;text-align:right"><button type="button" onClick="{{ m.open }}" aria-label="Ouvrir le modèle {{ m.nom }}" style="background:none;border:0;padding:0;min-width:44px;justify-content:center;color:rgb(71,29,27);cursor:pointer;font-size:13px;border-bottom:1px solid rgb(71,29,27);min-height:44px;display:inline-flex;align-items:center;font-family:inherit">Ouvrir</button><button type="button" onClick="{{ m.preview }}" aria-label="Aperçu de {{ m.nom }}" style="background:none;border:0;padding:0;color:rgb(71,29,27);cursor:pointer;font-size:13px;border-bottom:1px solid rgb(71,29,27);min-height:44px;display:inline-flex;align-items:center;font-family:inherit;margin-left:16px">Aperçu</button></td>
                   </tr>
                 </sc-for>
               </tbody>
@@ -543,11 +550,23 @@
                 <textarea value="{{ modeleForm.entretien }}" rows="4" onChange="{{ setModele.entretien }}" style="margin-top:8px;width:100%;padding:12px 16px;background:rgb(255,255,255);border:0;box-shadow:inset 0 0 0 1px rgba(0,0,0,.2);color:rgb(0,0,0);font-family:inherit;resize:vertical"></textarea>
               </label>
 
+              <sc-if value="{{ hasModeleMissing }}">
+                <p role="alert" style="margin:0;font-size:13px;line-height:20px;color:rgb(155,24,33)">Le modèle n'a pas été publié. Pour publier, il manque : {{ modeleMissingText }}.</p>
+              </sc-if>
+              <div style="display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap;font-size:13px;color:rgb(70,70,70)">
+                <span style="display:inline-block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;padding:4px 9px;background:{{ curModele.statutBg }};color:{{ curModele.statutFg }};box-shadow:{{ curModele.statutShadow }}">{{ curModele.statutLabel }}</span>
+                <sc-if value="{{ curModele.isPublished }}"><button type="button" onClick="{{ curModele.unpublish }}" style="background:none;border:0;padding:0;color:rgb(71,29,27);cursor:pointer;font-size:13px;border-bottom:1px solid rgb(71,29,27);min-height:44px;display:inline-flex;align-items:center;font-family:inherit">Dépublier</button></sc-if>
+                <sc-if value="{{ curModele.hasChanges }}"><button type="button" onClick="{{ curModele.revert }}" style="background:none;border:0;padding:0;color:rgb(71,29,27);cursor:pointer;font-size:13px;border-bottom:1px solid rgb(71,29,27);min-height:44px;display:inline-flex;align-items:center;font-family:inherit">Revenir à la version publiée</button></sc-if>
+              </div>
               <sc-if value="{{ hasModeleFieldErr }}">
-                <p role="alert" style="margin:0;font-size:13px;color:rgb(155,24,33)">Le modèle n'a pas été enregistré : corrigez les champs signalés.</p>
+                <p role="alert" style="margin:0;font-size:13px;color:rgb(155,24,33)">Le modèle n'a pas été enregistré ou publié : corrigez les champs signalés.</p>
               </sc-if>
               <div style="display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding-top:14px;border-top:1px solid rgba(0,0,0,.08)">
-                <x-import component-from-global-scope="CaroleSessegnonDesignSystem_d86b2c.Button" variant="primary" dc-props="{{ btnUpperSm }}" hint-size="auto,46px">Enregistrer le modèle</x-import>
+                <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+                  <button type="button" onClick="{{ publishModele }}" style="height:46px;padding:0 22px;background:rgb(71,29,27);color:rgb(255,255,255);border:0;cursor:pointer;font-size:13px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;font-family:inherit">Publier</button>
+                  <button type="submit" style="height:46px;padding:0 20px;background:rgb(255,255,255);border:0;cursor:pointer;font-size:13px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;color:rgb(71,29,27);box-shadow:inset 0 0 0 2px rgb(71,29,27);font-family:inherit">Enregistrer le brouillon</button>
+                  <button type="button" onClick="{{ openPreviewForm }}" style="background:none;border:0;padding:0;color:rgb(71,29,27);cursor:pointer;font-size:13px;border-bottom:1px solid rgb(71,29,27);min-height:44px;display:inline-flex;align-items:center;font-family:inherit">Aperçu</button>
+                </div>
                 <sc-if value="{{ isEditingModele }}">
                   <button type="button" onClick="{{ deleteModeleCur }}" style="background:none;border:0;padding:0;color:rgb(155,24,33);cursor:pointer;font-size:13px;border-bottom:1px solid rgb(155,24,33);min-height:44px;display:inline-flex;align-items:center">Supprimer ce modèle</button>
                 </sc-if>
@@ -2255,6 +2274,59 @@
       </div>
     </sc-if>
 
+    <sc-if value="{{ pv.open }}">
+      <div class="bo-no-print" onClick="{{ closePreview }}" style="position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.45);display:flex;align-items:flex-start;justify-content:center;padding:20px;overflow:auto">
+        <div role="dialog" aria-modal="true" aria-labelledby="bo-pv-title" onClick="{{ stopClick }}" style="width:100%;max-width:{{ pv.maxWidth }};background:rgb(252,249,248);animation:bo-in .2s ease">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px 20px;flex-wrap:wrap;padding:16px 20px;background:rgb(255,255,255);box-shadow:inset 0 -1px 0 rgba(0,0,0,.1)">
+            <div style="min-width:0">
+              <p id="bo-pv-title" style="margin:0;font-family:var(--font-display);font-size:20px;color:rgb(71,29,27)">Aperçu de la fiche client</p>
+              <p style="margin:4px 0 0;font-size:13px;color:rgb(94,94,94)">{{ pv.banner }}</p>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+              <sc-if value="{{ pv.hasBoth }}"><div role="group" aria-label="Version à afficher" style="display:flex">
+                <button type="button" onClick="{{ pv.setVerBrouillon }}" aria-pressed="{{ pv.verBrouillon }}" style="height:40px;padding:0 14px;border:0;cursor:pointer;font-size:13px;font-family:inherit;background:{{ pv.bgB }};color:{{ pv.fgB }};box-shadow:inset 0 0 0 1px rgb(71,29,27)">Brouillon</button>
+                <button type="button" onClick="{{ pv.setVerPublie }}" aria-pressed="{{ pv.verPublie }}" style="height:40px;padding:0 14px;border:0;cursor:pointer;font-size:13px;font-family:inherit;background:{{ pv.bgP }};color:{{ pv.fgP }};box-shadow:inset 0 0 0 1px rgb(71,29,27)">En ligne</button>
+              </div></sc-if>
+              <div role="group" aria-label="Appareil" style="display:flex">
+                <button type="button" onClick="{{ pv.setDesktop }}" aria-pressed="{{ pv.deviceDesktop }}" style="height:40px;padding:0 14px;border:0;cursor:pointer;font-size:13px;font-family:inherit;background:{{ pv.bgD }};color:{{ pv.fgD }};box-shadow:inset 0 0 0 1px rgb(71,29,27)">Ordinateur</button>
+                <button type="button" onClick="{{ pv.setMobile }}" aria-pressed="{{ pv.deviceMobile }}" style="height:40px;padding:0 14px;border:0;cursor:pointer;font-size:13px;font-family:inherit;background:{{ pv.bgM }};color:{{ pv.fgM }};box-shadow:inset 0 0 0 1px rgb(71,29,27)">Mobile</button>
+              </div>
+              <button type="button" data-pv-close onClick="{{ closePreview }}" style="height:46px;padding:0 20px;background:rgb(255,255,255);border:0;cursor:pointer;font-size:13px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;color:rgb(71,29,27);box-shadow:inset 0 0 0 2px rgb(71,29,27);font-family:inherit;height:40px">Fermer</button>
+            </div>
+          </div>
+          <div style="padding:18px 0;text-align:center;background:rgb(255,255,255);font-family:var(--font-display);font-size:22px;letter-spacing:.04em;color:rgb(71,29,27)">CAROLE SESSEGNON</div>
+          <div style="display:grid;grid-template-columns:{{ pv.cols }}">
+            <div style="position:relative;height:{{ pv.photoH }};background:rgb(238,228,219);display:flex;align-items:center;justify-content:center;overflow:hidden">
+              <sc-if value="{{ pv.hasPhoto }}"><img src="{{ pv.photoSrc }}" alt="" style="width:100%;height:100%;object-fit:cover;display:block"></sc-if>
+              <sc-if value="{{ pv.noPhoto }}"><div style="text-align:center;color:rgb(140,120,105)"><svg aria-hidden="true" viewBox="0 0 24 24" style="width:64px;height:64px;opacity:.5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l1 12H5L6 8Z"></path><path d="M9 8V6a3 3 0 0 1 6 0v2"></path></svg><p style="margin:8px 0 0;font-size:13px">Aucune photo pour le moment</p></div></sc-if>
+            </div>
+            <div style="padding:{{ pv.infoPad }};background:rgb(250,248,246)">
+              <p style="margin:0 0 14px;font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:rgb(94,94,94)">{{ pv.categorie }}</p>
+              <p style="margin:0 0 28px;font-family:var(--font-display);font-size:{{ pv.nameSize }};line-height:1.05;color:rgb(71,29,27)">{{ pv.nom }}</p>
+              <div style="height:1px;background:rgba(71,29,27,.25);width:70%;margin-bottom:28px"></div>
+              <p style="margin:0 0 26px;font-size:22px;letter-spacing:.03em;color:rgb(0,0,0)">{{ pv.prixLabel }}</p>
+              <sc-if value="{{ pv.hasColors }}">
+                <p style="margin:0 0 12px;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:rgb(94,94,94)">Couleur — <strong style="font-weight:600;color:rgb(71,29,27)">{{ pv.colorLabel }}</strong></p>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:28px">
+                  <sc-for list="{{ pv.colorChips }}" as="cc"><span style="display:inline-block;padding:8px 14px;font-size:13px;background:{{ cc.bg }};color:{{ cc.fg }};box-shadow:inset 0 0 0 1px rgb(71,29,27)">{{ cc.label }}</span></sc-for>
+                </div>
+              </sc-if>
+              <div style="height:56px;display:flex;align-items:center;justify-content:center;background:rgb(71,29,27);color:rgb(255,255,255);font-size:14px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;max-width:420px">Ajouter au panier</div>
+              <p style="margin:16px 0 0;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:rgb(94,94,94)">♡ Ajouter aux favoris</p>
+            </div>
+          </div>
+          <div style="max-width:760px;margin:0 auto;padding:32px 24px 40px">
+            <sc-for list="{{ pv.sections }}" as="sx" hint-placeholder-count="5">
+              <div style="padding:20px 0;border-bottom:1px solid rgba(0,0,0,.12)">
+                <p style="margin:0 0 10px;font-size:18px;font-weight:700;color:rgb(0,0,0)">{{ sx.title }}</p>
+                <p style="margin:0;font-size:15px;line-height:24px;white-space:pre-wrap;color:rgb(70,70,70)">{{ sx.text }}</p>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </div>
+    </sc-if>
+
     <sc-if value="{{ hasConfirm }}">
       <div onClick="{{ confirmCancel }}" style="position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;padding:20px">
         <div role="dialog" aria-modal="true" aria-labelledby="bo-confirm-title" aria-describedby="bo-confirm-body" onClick="{{ stopClick }}" style="width:100%;max-width:460px;background:rgb(255,255,255);padding:clamp(24px,4vw,36px);animation:bo-in .2s ease">
@@ -2330,6 +2402,44 @@ const SEED_MODELES = [
    description:'', caracteristiques:'', entretien:'', photos:[], videos:[],
    variantes:[{id:'v7', couleur:'Cuir souple', prix:340000}]}
 ];
+
+// Publication d'un modèle : brouillon, publié, ou publié avec des modifications en attente (version en ligne conservée en « published »).
+const MODELE_CONTENT_KEYS = ['nom','reference','genre','collection','categorie','prixDefaut','matiereDefaut','description','caracteristiques','entretien','photos','videos','variantes'];
+const modeleSnapshot = m => { const o = {}; MODELE_CONTENT_KEYS.forEach(k => { const v = m[k]; o[k] = Array.isArray(v) ? v.slice() : v; }); return o; };
+const modeleSig = c => JSON.stringify([c.nom, c.reference, c.genre, c.collection, c.categorie, c.prixDefaut, c.matiereDefaut, c.description, c.caracteristiques, c.entretien,
+  (c.photos || []).map(p => p.id), (c.videos || []).map(v => v.id), (c.variantes || []).map(v => [v.couleur, v.prix])]);
+const migrateModele = m => {
+  let o = m.genre ? m : Object.assign({}, m, {genre:'Femme'});
+  // Les modèles créés avant la publication étaient déjà visibles : ils restent publiés.
+  if (!o.statut) o = Object.assign({}, o, {statut:'publie', published:modeleSnapshot(o), publishedAt:isoToday()});
+  return o;
+};
+const modeleHasChanges = m => m.statut==='publie' && !!m.published && modeleSig(m)!==modeleSig(m.published);
+const modeleStatutKey = m => m.statut==='publie' ? (modeleHasChanges(m) ? 'modifie' : 'publie') : 'brouillon';
+const MODELE_STATUT_LABEL = {brouillon:'Brouillon', publie:'Publié', modifie:'Publié · modifications non publiées'};
+const MODELE_STATUT_KIND = {brouillon:'neutral', publie:'doneFilled', modifie:'offsale'};
+const modelePrixAffiche = c => {
+  if (String(c.prixDefaut).trim()!=='' && !isNaN(Number(c.prixDefaut))) return Number(c.prixDefaut);
+  const ps = (c.variantes || []).map(v => v.prix).filter(p => String(p).trim()!=='' && !isNaN(Number(p))).map(Number);
+  return ps.length ? Math.min(...ps) : null;
+};
+// Ce qui manque pour publier : renvoie des libellés lisibles.
+const modeleManque = c => {
+  const out = [];
+  if (!String(c.nom || '').trim()) out.push('le nom du modèle');
+  if (!GENRES.find(g => g.toLowerCase()===String(c.genre || '').trim().toLowerCase())) out.push('le genre (Femme ou Homme)');
+  if (!String(c.categorie || '').trim()) out.push('la catégorie');
+  if (!(c.photos || []).length) out.push('au moins une photo');
+  if (modelePrixAffiche(c)===null) out.push('un prix (par défaut ou par couleur)');
+  return out;
+};
+// Médias d'une version (photos et vidéos) : retire les données lourdes avant l'écriture dans le stockage local.
+const stripModeleMedia = x => {
+  let out = x;
+  if (x.photos && x.photos.length) out = Object.assign({}, out, {photos:x.photos.map(ph => ({id:ph.id, name:ph.name}))});
+  if (x.videos && x.videos.length) out = Object.assign({}, out, {videos:x.videos.map(v => ({id:v.id, name:v.name, type:v.type, size:v.size}))});
+  return out;
+};
 // Chaque commande, en ligne ou hors site, désigne les pièces vendues par leur id.
 const SEED_ORDERS = [
   {id:'o5', no:'#CS-2026-9530', canal:'en_ligne', evenement:'', client:'Koffi Yao', email:'koffi.yao@exemple.ci', telephone:'', pieceIds:['p2'], total:380000, dateIso:'2026-09-21', mode:'Livraison à domicile', paiement:'Mobile Money', statut:'preparation', tracking:'', transporteur:'', dateExpedition:'', note:'',
@@ -2632,8 +2742,8 @@ const migratePiece = p => {
 class Component extends DCLogic {
   state = {
     authed:false, loginErr:'', loginInfo:'', route:'dashboard',
-    caPeriod:'tout', categoriesExtra:[], cbOpen:'', cbIdx:-1, stockTab:'stock', mouvements:[], trCombo:'', trFrom:LIEUX[0], trTo:LIEUX[1] || LIEUX[0], trCount:'', trSel:null, retourOpen:false, retourMotif:MOTIFS_RETOUR[0], retourNote:'', retourLieux:{}, invCombo:'', invLieu:LIEU_DEFAUT, invCount:'', invSel:null, invMotif:MOTIFS_RETRAIT[0], invNote:'', sidebarWide:true, isMobile:false, navOpen:false,
-    pieces:SEED_PIECES, owners:SEED_OWNERS, orders:SEED_ORDERS, team:SEED_TEAM, audit:SEED_AUDIT, modeles:SEED_MODELES,
+    caPeriod:'tout', categoriesExtra:[], cbOpen:'', cbIdx:-1, prevModele:null, modeleStatut:'tous', modeleMissing:[], stockTab:'stock', mouvements:[], trCombo:'', trFrom:LIEUX[0], trTo:LIEUX[1] || LIEUX[0], trCount:'', trSel:null, retourOpen:false, retourMotif:MOTIFS_RETOUR[0], retourNote:'', retourLieux:{}, invCombo:'', invLieu:LIEU_DEFAUT, invCount:'', invSel:null, invMotif:MOTIFS_RETRAIT[0], invNote:'', sidebarWide:true, isMobile:false, navOpen:false,
+    pieces:SEED_PIECES, owners:SEED_OWNERS, orders:SEED_ORDERS, team:SEED_TEAM, audit:SEED_AUDIT, modeles:SEED_MODELES.map(migrateModele),
     editModeleId:null, modeleForm:this._emptyModele(), modeleFieldErr:{}, modelePhotoBusy:false, modelePhotoErr:'', modelePhotoNotice:null, modeleVideoBusy:false, modeleVideoErr:'', modeleSearch:'', modeleGenre:GENRE_TOUT,
     search:'', statutFilter:'tous', lieuFilter:'tous', sortBy:'recent', registreOpen:false,
     ownerSearch:'', orderSearch:'', orderStatutFilter:'tous', canalFilter:'tous', paysFilter:'tous',
@@ -2677,12 +2787,7 @@ class Component extends DCLogic {
         }),
         orders:this.state.orders, owners:this.state.owners, serieMax:this.state.serieMax,
         requests:this.state.requests, alerts:this.state.alerts, seuils:this.state.seuils, mouvements:this.state.mouvements, categoriesExtra:this.state.categoriesExtra,
-        modeles:this.state.modeles.map(m => {
-          let out = m;
-          if (m.photos && m.photos.length) out = Object.assign({}, out, {photos:m.photos.map(ph => ({id:ph.id, name:ph.name}))});
-          if (m.videos && m.videos.length) out = Object.assign({}, out, {videos:m.videos.map(v => ({id:v.id, name:v.name, type:v.type, size:v.size}))});
-          return out;
-        })
+        modeles:this.state.modeles.map(m => { let out = stripModeleMedia(m); if (m.published) out = Object.assign({}, out, {published:stripModeleMedia(m.published)}); return out; })
       }));
     } catch(e) { ok = false; }
     this.phSync();
@@ -2693,7 +2798,7 @@ class Component extends DCLogic {
   phSync(){
     const cur = new Map();
     this.state.pieces.forEach(p => (p.photos || []).forEach(ph => { if (ph.src) cur.set(ph.id, ph.src); }));
-    this.state.modeles.forEach(m => (m.photos || []).forEach(ph => { if (ph.src) cur.set(ph.id, ph.src); }));
+    this.state.modeles.forEach(m => (m.photos || []).concat(m.published ? (m.published.photos || []) : []).forEach(ph => { if (ph.src) cur.set(ph.id, ph.src); }));
     cur.forEach((src, id) => {
       this._phCache[id] = src;
       if (this._phStored.has(id)) return;
@@ -2709,7 +2814,7 @@ class Component extends DCLogic {
   vidSync(){
     const cur = new Map();
     this.state.pieces.forEach(p => { if (p.video && p.video.blob) cur.set(p.video.id, p.video.blob); });
-    this.state.modeles.forEach(m => (m.videos || []).forEach(v => { if (v.blob) cur.set(v.id, v.blob); }));
+    this.state.modeles.forEach(m => (m.videos || []).concat(m.published ? (m.published.videos || []) : []).forEach(v => { if (v.blob) cur.set(v.id, v.blob); }));
     cur.forEach((blob, id) => {
       this._vidCache[id] = blob;
       if (this._vidStored.has(id)) return;
@@ -2738,7 +2843,7 @@ class Component extends DCLogic {
     const finish = () => { this._loaded = true; if (this._persistPending) { this._persistPending = false; this.persist(); } };
     if (!(saved && Array.isArray(saved.team))) { finish(); return; }
     const pieces = (Array.isArray(saved.pieces) ? saved.pieces : SEED_PIECES).map(migratePiece);
-    const modeles = (Array.isArray(saved.modeles) ? saved.modeles : SEED_MODELES).map(m => m.genre ? m : Object.assign({}, m, {genre:'Femme'}));
+    const modeles = (Array.isArray(saved.modeles) ? saved.modeles : SEED_MODELES).map(migrateModele);
     const needPhotos = [];
     const needVideos = [];
     pieces.forEach(p => {
@@ -2746,8 +2851,8 @@ class Component extends DCLogic {
       if (p.video && !p.video.blob && !this._vidCache[p.video.id]) needVideos.push(p.video.id);
     });
     modeles.forEach(m => {
-      (m.photos || []).forEach(ph => { if (!ph.src && !this._phCache[ph.id]) needPhotos.push(ph.id); });
-      (m.videos || []).forEach(v => { if (!v.blob && !this._vidCache[v.id]) needVideos.push(v.id); });
+      (m.photos || []).concat(m.published ? (m.published.photos || []) : []).forEach(ph => { if (!ph.src && !this._phCache[ph.id]) needPhotos.push(ph.id); });
+      (m.videos || []).concat(m.published ? (m.published.videos || []) : []).forEach(v => { if (!v.blob && !this._vidCache[v.id]) needVideos.push(v.id); });
     });
     const apply = (found, foundVideos) => {
       const restored = pieces.map(p => {
@@ -2762,7 +2867,7 @@ class Component extends DCLogic {
         }
         return out;
       });
-      const restoredModeles = modeles.map(m => {
+      const restoreMedia = m => {
         let out = m;
         if (m.photos && m.photos.length) out = Object.assign({}, out, {photos:m.photos.map(ph => {
           const src = ph.src || this._phCache[ph.id] || found[ph.id];
@@ -2773,7 +2878,8 @@ class Component extends DCLogic {
           return blob ? Object.assign({}, v, {blob}) : null;
         }).filter(Boolean)});
         return out;
-      });
+      };
+      const restoredModeles = modeles.map(m => { let out = restoreMedia(m); if (m.published) out = Object.assign({}, out, {published:restoreMedia(m.published)}); return out; });
       Object.keys(found).forEach(id => { this._phStored.add(id); this._phCache[id] = found[id]; });
       Object.keys(foundVideos).forEach(id => { this._vidStored.add(id); this._vidCache[id] = foundVideos[id]; });
       const conv = convertSeries(restored, Array.isArray(saved.audit) ? saved.audit : SEED_AUDIT);
@@ -2793,7 +2899,7 @@ class Component extends DCLogic {
       finish();
       const keep = new Set(); const keepVid = new Set();
       restored.forEach(p => { (p.photos || []).forEach(ph => keep.add(ph.id)); if (p.video) keepVid.add(p.video.id); });
-      restoredModeles.forEach(m => { (m.photos || []).forEach(ph => keep.add(ph.id)); (m.videos || []).forEach(v => keepVid.add(v.id)); });
+      restoredModeles.forEach(m => { (m.photos || []).concat(m.published ? (m.published.photos || []) : []).forEach(ph => keep.add(ph.id)); (m.videos || []).concat(m.published ? (m.published.videos || []) : []).forEach(v => keepVid.add(v.id)); });
       phPrune(keep);
       vidPrune(keepVid);
     };
@@ -2826,7 +2932,7 @@ class Component extends DCLogic {
     this._onKey = e => {
       // Piège le Tab à l'intérieur de la boîte de dialogue ouverte (confirmation ou invitation) :
       // sans ça, Tab/Shift+Tab fait sortir le focus vers la page derrière, invisible sous l'overlay.
-      if (e.key === 'Tab' && (this.state.confirm || this.state.invite || this.state.qrPreview)) {
+      if (e.key === 'Tab' && (this.state.confirm || this.state.invite || this.state.qrPreview || this.state.prevModele)) {
         const dialog = document.querySelector('[role="dialog"]');
         const focusables = dialog ? Array.from(dialog.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')).filter(el => !el.disabled && el.offsetParent !== null) : [];
         if (focusables.length) {
@@ -2838,6 +2944,7 @@ class Component extends DCLogic {
       }
       if (e.key !== 'Escape') return;
       if (this.state.confirm) this.setState({confirm:null});
+      else if (this.state.prevModele) this.setState({prevModele:null});
       else if (this.state.cbOpen) this.setState({cbOpen:''});
       else if (this.state.qrPreview) this.setState({qrPreview:false});
       else if (this.state.invite) this.setState({invite:null});
@@ -2974,7 +3081,7 @@ class Component extends DCLogic {
   }
 
   go(route, extra){
-    this.setState(Object.assign({route, cbOpen:'', navOpen:false, registreOpen:false, filtersOpen:false, photoErr:'', photoBusy:false, photoNotice:null, videoErr:'', videoBusy:false, lotFocus:null, qrSearch:'', qrLieu:'tous', qrModele:'tous', qrLot:'tous', qrOff:{}, qrCodesShown:false, qrPreview:false,
+    this.setState(Object.assign({route, cbOpen:'', prevModele:null, modeleMissing:[], navOpen:false, registreOpen:false, filtersOpen:false, photoErr:'', photoBusy:false, photoNotice:null, videoErr:'', videoBusy:false, lotFocus:null, qrSearch:'', qrLieu:'tous', qrModele:'tous', qrLot:'tous', qrOff:{}, qrCodesShown:false, qrPreview:false,
       modelePhotoErr:'', modelePhotoBusy:false, modelePhotoNotice:null, modeleVideoErr:'', modeleVideoBusy:false}, extra||{}));
     try{window.scrollTo(0,0);}catch(e){}
   }
@@ -3040,32 +3147,65 @@ class Component extends DCLogic {
     });
     return err;
   }
-  saveModele(e){
-    e.preventDefault();
+  saveModele(e){ if (e && e.preventDefault) e.preventDefault(); this._saveModele('brouillon'); }
+  publishModele(){ this._saveModele('publier'); }
+  _saveModele(mode){
     const f = this.state.modeleForm;
-    const err = this.validateModele(f);
-    if (Object.keys(err).length) { this.setState({modeleFieldErr:err}, () => this.focusFirstInvalid()); return; }
+    const publish = mode==='publier';
+    // Un brouillon peut rester incomplet : seul le nom est exigé. La publication exige tout ce que la cliente voit.
+    let err = {};
+    if (publish) err = this.validateModele(f);
+    else {
+      if (!f.nom.trim()) err.nom = 'Indiquez le nom du modèle.';
+      f.variantes.forEach((v, i) => { if (String(v.prix).trim()!=='' && !(Number(v.prix) >= 0)) err['variante' + i] = 'Prix de couleur invalide.'; });
+      if (String(f.prixDefaut).trim()!=='' && !(Number(f.prixDefaut) >= 0)) err.prixDefaut = 'Indiquez un montant en FCFA (chiffres uniquement).';
+    }
+    const missing = publish ? modeleManque(f) : [];
+    if (Object.keys(err).length || missing.length) { this.setState({modeleFieldErr:err, modeleMissing: publish ? missing : []}, () => this.focusFirstInvalid()); return; }
     const nom = f.nom.trim();
     const reference = (f.reference.trim() || refFromModele(nom)).toUpperCase();
     const variantes = f.variantes.filter(v => v.couleur.trim()).map((v, i) => ({id:v.id || ('v' + Date.now().toString(36) + i), couleur:v.couleur.trim(), prix: String(v.prix).trim()==='' ? '' : Number(v.prix)}));
-    const data = {nom, reference, genre:GENRES.find(g => g.toLowerCase()===String(f.genre).trim().toLowerCase()), collection:f.collection.trim(), categorie:f.categorie.trim(),
+    const data = {nom, reference, genre:GENRES.find(g => g.toLowerCase()===String(f.genre).trim().toLowerCase()) || '', collection:f.collection.trim(), categorie:f.categorie.trim(),
       prixDefaut: String(f.prixDefaut).trim()==='' ? '' : Number(f.prixDefaut), matiereDefaut:f.matiereDefaut.trim(),
       description:f.description.trim(), caracteristiques:f.caracteristiques.trim(), entretien:f.entretien.trim(),
       photos:f.photos || [], videos:f.videos || [], variantes};
     const editing = !!this.state.editModeleId;
+    const before = editing ? this.state.modeles.find(m => m.id===this.state.editModeleId) : null;
+    const wasPublished = !!before && before.statut==='publie';
     // Avertissement non bloquant : un même nom utilisé deux fois rendrait le second modèle invisible pour les suggestions automatiques sur les pièces et les lots.
     const duplicate = this.state.modeles.find(m => m.id!==this.state.editModeleId && m.nom.trim().toLowerCase()===nom.toLowerCase());
+    const merge = m => {
+      const base = Object.assign({}, m, data);
+      if (publish) return Object.assign(base, {statut:'publie', published:modeleSnapshot(data), publishedAt:isoToday()});
+      return Object.assign(base, {statut: m.statut || 'brouillon'});
+    };
     this.setState(st => ({
-      modeles: editing ? st.modeles.map(m => m.id===st.editModeleId ? Object.assign({}, m, data) : m)
-        : st.modeles.concat([Object.assign({id:'md' + Date.now().toString(36)}, data)]),
-      route:'modeles', modeleFieldErr:{}
+      modeles: editing ? st.modeles.map(m => m.id===st.editModeleId ? merge(m) : m)
+        : st.modeles.concat([merge({id:'md' + Date.now().toString(36)})]),
+      route:'modeles', modeleFieldErr:{}, modeleMissing:[]
     }), () => this.persist());
-    this.logAudit((editing ? 'Modèle modifié — ' : 'Modèle créé — ') + nom + (variantes.length ? ' · ' + variantes.length + (variantes.length>1 ? ' couleurs' : ' couleur') : ''));
-    if (duplicate) {
-      this.showFlash('Modèle « ' + nom + ' » ' + (editing ? 'enregistré.' : 'ajouté au catalogue.') + ' Attention : un autre modèle porte déjà ce nom — un seul des deux sera proposé automatiquement sur les pièces et les lots.', 9000);
-    } else {
-      this.showFlash('Modèle « ' + nom + ' » ' + (editing ? 'enregistré.' : 'ajouté au catalogue.'));
-    }
+    const suffix = variantes.length ? ' · ' + variantes.length + (variantes.length>1 ? ' couleurs' : ' couleur') : '';
+    this.logAudit((publish ? (wasPublished ? 'Modèle republié — ' : 'Modèle publié — ') : wasPublished ? 'Brouillon enregistré (modèle publié) — ' : editing ? 'Brouillon modifié — ' : 'Brouillon créé — ') + nom + suffix);
+    const dup = duplicate ? ' Attention : un autre modèle porte déjà ce nom — un seul des deux sera proposé automatiquement sur les pièces et les lots.' : '';
+    this.showFlash(publish ? 'Modèle « ' + nom + ' » publié : la version est maintenant celle des clients.' + dup
+      : 'Brouillon de « ' + nom + ' » enregistré' + (wasPublished ? ' : la version en ligne n\'est pas modifiée tant que vous ne publiez pas.' : ' : il n\'est pas visible par les clients.') + dup, duplicate ? 9000 : 6000);
+  }
+  unpublishModele(m){
+    this.askConfirm({title:'Dépublier ce modèle ?', body:'« ' + m.nom + ' » ne sera plus visible par les clients. Il repasse en brouillon, rien n\'est supprimé : vous pourrez le republier.', okLabel:'Dépublier', tone:'danger',
+      onOk: () => {
+        this.setState(st => ({modeles: st.modeles.map(x => x.id===m.id ? Object.assign({}, x, {statut:'brouillon', published:null}) : x)}), () => this.persist());
+        this.logAudit('Modèle dépublié — ' + m.nom);
+        this.showFlash('« ' + m.nom + ' » est repassé en brouillon.', 5000);
+      }});
+  }
+  revertModele(m){
+    this.askConfirm({title:'Revenir à la version publiée ?', body:'Les modifications non publiées de « ' + m.nom + ' » seront abandonnées.', okLabel:'Revenir à la version publiée', tone:'danger',
+      onOk: () => {
+        const pub = m.published;
+        this.setState(st => ({modeles: st.modeles.map(x => x.id===m.id ? Object.assign({}, x, modeleSnapshot(pub)) : x)}), () => { this.persist(); const cur = this.state.modeles.find(x => x.id===m.id); if (cur && this.state.route==='modele-form') this.openModeleEdit(cur); });
+        this.logAudit('Modifications abandonnées, version publiée rétablie — ' + m.nom);
+        this.showFlash('Version publiée de « ' + m.nom + ' » rétablie.', 5000);
+      }});
   }
   deleteModeleConfirm(m){
     const used = this.state.pieces.filter(p => p.modele===m.nom).length;
@@ -3128,6 +3268,8 @@ class Component extends DCLogic {
   removeLotVariant(i){
     this.setState(st => ({lotForm:Object.assign({}, st.lotForm, {variants:st.lotForm.variants.filter((_,j) => j!==i)})}));
   }
+
+  focusPreview(){ setTimeout(() => { try { document.querySelector('[data-pv-close]').focus(); } catch(e) {} }, 40); }
 
   logAudit(action, auteur){
     this.setState(st => ({audit:[{date:nowLabel(), auteur:auteur || displayName(this._me()), action}].concat(st.audit)}), () => this.persist());
@@ -4381,6 +4523,42 @@ class Component extends DCLogic {
       openList: e => { try { if (e.target.showPicker) e.target.showPicker(); } catch(err) {} },
       lieuFilter: s.lieuFilter, setLieuFilter: e => this.setState({lieuFilter:e.target.value}),
       lieuxOpts: LIEUX.map(l => ({value:l, label:l})), paysSuggestions: PAYS_SUGGESTIONS.map(p => ({value:p})),
+      // Aperçu de la fiche telle que la verra la cliente (modèle enregistré, version en ligne ou fiche en cours d'édition).
+      pv: (() => {
+        const pm = s.prevModele;
+        if (!pm) return {open:false};
+        const model = pm.src==='form' ? null : s.modeles.find(x => x.id===pm.src);
+        if (pm.src!=='form' && !model) return {open:false};
+        const f = s.modeleForm;
+        const c = pm.src==='form' ? {nom:f.nom, genre:f.genre, categorie:f.categorie, prixDefaut:f.prixDefaut, description:f.description, caracteristiques:f.caracteristiques, entretien:f.entretien, photos:f.photos || [], variantes:f.variantes || []}
+          : (pm.ver==='publie' && model.published) ? model.published : model;
+        const hasBoth = !!model && model.statut==='publie' && modeleHasChanges(model);
+        const mobile = pm.device==='mobile';
+        const prix = modelePrixAffiche(c);
+        const mainPh = (c.photos || [])[0];
+        const colors = (c.variantes || []).map(v => String(v.couleur || '').trim()).filter(Boolean);
+        const sec = (title, text) => ({title, text: text && String(text).trim() ? String(text).trim() : 'Non renseigné.', empty: !(text && String(text).trim())});
+        const banner = pm.src==='form' ? 'Fiche en cours de modification, non enregistrée.'
+          : !model.statut || model.statut==='brouillon' ? 'Brouillon : cette fiche n\'est pas visible par les clients.'
+          : pm.ver==='publie' || !hasBoth ? 'Version en ligne : celle que voient les clients aujourd\'hui.' : 'Brouillon : version préparée, pas encore en ligne.';
+        return {open:true, maxWidth: mobile ? '420px' : '1080px', mobile, banner, hasBoth,
+          verBrouillon: pm.ver!=='publie', verPublie: pm.ver==='publie',
+          setVerBrouillon: () => this.setState(st => ({prevModele:Object.assign({}, st.prevModele, {ver:'brouillon'})})),
+          setVerPublie: () => this.setState(st => ({prevModele:Object.assign({}, st.prevModele, {ver:'publie'})})),
+          deviceDesktop: !mobile, deviceMobile: mobile,
+          bgB: pm.ver!=='publie' ? 'rgb(71,29,27)' : 'rgb(255,255,255)', fgB: pm.ver!=='publie' ? 'rgb(255,255,255)' : 'rgb(71,29,27)', bgP: pm.ver==='publie' ? 'rgb(71,29,27)' : 'rgb(255,255,255)', fgP: pm.ver==='publie' ? 'rgb(255,255,255)' : 'rgb(71,29,27)',
+          bgD: !mobile ? 'rgb(71,29,27)' : 'rgb(255,255,255)', fgD: !mobile ? 'rgb(255,255,255)' : 'rgb(71,29,27)', bgM: mobile ? 'rgb(71,29,27)' : 'rgb(255,255,255)', fgM: mobile ? 'rgb(255,255,255)' : 'rgb(71,29,27)',
+          setDesktop: () => this.setState(st => ({prevModele:Object.assign({}, st.prevModele, {device:'desktop'})})),
+          setMobile: () => this.setState(st => ({prevModele:Object.assign({}, st.prevModele, {device:'mobile'})})),
+          cols: mobile ? 'minmax(0,1fr)' : 'minmax(0,1fr) minmax(0,1fr)', photoH: mobile ? '320px' : '560px', nameSize: mobile ? '34px' : '48px', infoPad: mobile ? '28px 24px' : '56px 48px',
+          hasPhoto: !!mainPh, noPhoto: !mainPh, photoSrc: mainPh ? mainPh.src : '',
+          categorie: String(c.categorie || '').trim() || 'Catégorie à renseigner', nom: String(c.nom || '').trim() || 'Nom du modèle',
+          prixLabel: prix===null ? 'Prix à renseigner' : fmtFcfa(prix), colors, hasColors: colors.length>0, colorLabel: colors[0] || '',
+          colorChips: colors.map((col, i) => ({label:col, bg: i===0 ? 'rgb(71,29,27)' : 'rgb(255,255,255)', fg: i===0 ? 'rgb(255,255,255)' : 'rgb(71,29,27)'})),
+          sections: [sec('Description', c.description), sec('Caractéristiques', c.caracteristiques), sec('Règles de tendresse', c.entretien),
+            {title:'Passeport numérique', text:'Contenu commun à toutes les pièces, géré sur le site.', empty:true}, {title:'Livraison et retours', text:'Contenu commun à toutes les pièces, géré sur le site.', empty:true}]};
+      })(),
+      closePreview: () => this.setState({prevModele:null}),
       modeleNomsOpts: s.modeles.map(m => ({value:m.nom})),
       comboGenre, comboCategorie,
       couleurOptsForForm: (s.modeles.find(m => m.nom.trim().toLowerCase()===s.form.modele.trim().toLowerCase())?.variantes || []).map(v => ({value:v.couleur})),
@@ -4683,15 +4861,18 @@ class Component extends DCLogic {
             nPieces, nPiecesLabel: nPieces + (nPieces>1 ? ' pièces au registre' : ' pièce au registre'),
             nVariantes: variantes.length,
             collectionLabel: [m.collection, m.categorie].filter(Boolean).join(' · ') || '—', genreLabel: m.genre || '—',
+            ...BADGE[MODELE_STATUT_KIND[modeleStatutKey(m)]], statutKey: modeleStatutKey(m), statutLabel: MODELE_STATUT_LABEL[modeleStatutKey(m)],
+            preview: e => { if (e && e.stopPropagation) e.stopPropagation(); this.setState({prevModele:{src:m.id, ver:'brouillon', device:'desktop'}}); this.focusPreview(); },
             variantesLabel: variantes.length ? variantes.map(v => v.couleur).join(', ') : 'Aucune couleur déclarée',
             open: () => this.openModeleEdit(m)};
         }).sort((a,b) => a.nom.localeCompare(b.nom));
-        const filteredModeles = decModeles.filter(m => (!mq || (m.nom+' '+m.genre+' '+m.collection+' '+m.categorie+' '+m.reference).toLowerCase().includes(mq)) && (s.modeleGenre===GENRE_TOUT || m.genre===s.modeleGenre));
+        const filteredModeles = decModeles.filter(m => (!mq || (m.nom+' '+m.genre+' '+m.collection+' '+m.categorie+' '+m.reference).toLowerCase().includes(mq)) && (s.modeleGenre===GENRE_TOUT || m.genre===s.modeleGenre) && (s.modeleStatut==='tous' || (s.modeleStatut==='publie' ? (m.statutKey==='publie' || m.statutKey==='modifie') : m.statutKey===s.modeleStatut)));
         return {
           modeleSearch: s.modeleSearch, setModeleSearch: e => this.setState({modeleSearch:e.target.value}),
+          modeleStatut: s.modeleStatut, setModeleStatut: e => this.setState({modeleStatut:e.target.value}),
           modeleGenre: s.modeleGenre, setModeleGenre: e => this.setState({modeleGenre:e.target.value}),
           genresOpts: GENRES.map(g => ({value:g})), genreTout: GENRE_TOUT,
-          noModelesText: filteredModeles.length===0 ? (mq ? 'Aucun modèle ne correspond à cette recherche.' : s.modeleGenre!==GENRE_TOUT ? '0 modèle ' + s.modeleGenre + ' pour l\'instant.' : 'Aucun modèle pour l\'instant.') : '',
+          noModelesText: filteredModeles.length===0 ? (mq || s.modeleStatut!=='tous' ? 'Aucun modèle ne correspond à cette recherche.' : s.modeleGenre!==GENRE_TOUT ? '0 modèle ' + s.modeleGenre + ' pour l\'instant.' : 'Aucun modèle pour l\'instant.') : '',
           noModelesCanAdd: !mq,
           filteredModeles, noModeles: filteredModeles.length===0,
           modelesCount: filteredModeles.length===s.modeles.length ? s.modeles.length + (s.modeles.length>1 ? ' modèles au catalogue' : ' modèle au catalogue')
@@ -4707,6 +4888,11 @@ class Component extends DCLogic {
         const fe = s.modeleFieldErr || {};
         return {
           modeleForm: f, modeleFieldErr: fe, hasModeleFieldErr: Object.keys(fe).length>0, isEditingModele,
+          publishModele: () => this.publishModele(),
+          modeleMissing: s.modeleMissing, hasModeleMissing: (s.modeleMissing || []).length>0, modeleMissingText: (s.modeleMissing || []).join(', '),
+          curModele: (() => { const m = s.modeles.find(x => x.id===s.editModeleId); return m ? {statutKey:modeleStatutKey(m), statutLabel:MODELE_STATUT_LABEL[modeleStatutKey(m)], ...BADGE[MODELE_STATUT_KIND[modeleStatutKey(m)]], isPublished:m.statut==='publie', hasChanges:modeleHasChanges(m),
+            unpublish: () => this.unpublishModele(m), revert: () => this.revertModele(m)} : {statutKey:'brouillon', statutLabel:'Nouveau brouillon', ...BADGE.neutral, isPublished:false, hasChanges:false}; })(),
+          openPreviewForm: () => { this.setState({prevModele:{src:'form', ver:'brouillon', device:'desktop'}}); this.focusPreview(); },
           modeleInvalid: {nom:!!fe.nom, genre:!!fe.genre, categorie:!!fe.categorie, prixDefaut:!!fe.prixDefaut},
           modeleShadow: {nom: fe.nom ? FIELD_ERR : FIELD_OK, genre: fe.genre ? FIELD_ERR : FIELD_OK, categorie: fe.categorie ? FIELD_ERR : FIELD_OK, prixDefaut: fe.prixDefaut ? FIELD_ERR : FIELD_OK},
           modeleRefPlaceholder: refFromModele(f.nom) ? 'Ex. ' + refFromModele(f.nom) : 'Ex. HUP',
