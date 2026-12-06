@@ -751,6 +751,7 @@
                   </div>
                   <sc-if value="{{ fieldErr.modele }}"><span id="err-modele" style="display:block;margin-top:6px;font-size:12px;color:rgb(155,24,33)">{{ fieldErr.modele }}</span></sc-if>
                   <sc-if value="{{ hasCatalogModeleForPiece }}"><button type="button" onClick="{{ openCatalogModeleForPiece }}" style="display:block;margin-top:6px;background:none;border:0;padding:0;color:rgb(71,29,27);cursor:pointer;font-size:12px;border-bottom:1px solid rgb(71,29,27);min-height:44px;display:inline-flex;align-items:center;font-family:inherit">Voir la fiche modèle au catalogue</button></sc-if>
+                  <sc-if value="{{ canCreateModeleFromPiece }}"><button type="button" onClick="{{ createModeleFromPiece }}" style="display:block;margin-top:6px;background:none;border:0;padding:0;color:rgb(71,29,27);cursor:pointer;font-size:12px;border-bottom:1px solid rgb(71,29,27);min-height:44px;display:inline-flex;align-items:center;font-family:inherit">+ Créer ce modèle au catalogue</button></sc-if>
                 </label>
                 <label style="display:block;font-size:13px;color:rgb(70,70,70)">Couleur
                   <div class="bo-combo" style="margin-top:8px">
@@ -1066,6 +1067,7 @@
                 </div>
                 <sc-if value="{{ lotErr.modele }}"><span id="err-lot-modele" style="display:block;margin-top:6px;font-size:12px;color:rgb(155,24,33)">{{ lotErr.modele }}</span></sc-if>
                 <sc-if value="{{ hasCatalogModeleForLot }}"><button type="button" onClick="{{ openCatalogModeleForLot }}" style="display:block;margin-top:6px;background:none;border:0;padding:0;color:rgb(71,29,27);cursor:pointer;font-size:12px;border-bottom:1px solid rgb(71,29,27);min-height:44px;display:inline-flex;align-items:center;font-family:inherit">Voir la fiche modèle au catalogue</button></sc-if>
+                <sc-if value="{{ canCreateModeleFromLot }}"><button type="button" onClick="{{ createModeleFromLot }}" style="display:block;margin-top:6px;background:none;border:0;padding:0;color:rgb(71,29,27);cursor:pointer;font-size:12px;border-bottom:1px solid rgb(71,29,27);min-height:44px;display:inline-flex;align-items:center;font-family:inherit">+ Créer ce modèle au catalogue</button></sc-if>
               </label>
               <label style="display:block;font-size:13px;color:rgb(70,70,70)">Référence article <span style="color:rgb(94,94,94)">(facultatif)</span>
                 <input value="{{ lotForm.reference }}" onChange="{{ setLot.reference }}" placeholder="{{ lotRefPlaceholder }}" autocomplete="off" style="margin-top:8px;width:100%;height:52px;padding:0 16px;background:rgb(255,255,255);border:0;box-shadow:inset 0 0 0 1px rgba(0,0,0,.2);color:rgb(0,0,0);text-transform:uppercase;letter-spacing:.06em">
@@ -4475,6 +4477,17 @@ class Component extends DCLogic {
       catalogModeleForPiece: s.modeles.find(m => m.nom.trim().toLowerCase()===s.form.modele.trim().toLowerCase()) || null,
       hasCatalogModeleForPiece: !!s.modeles.find(m => m.nom.trim().toLowerCase()===s.form.modele.trim().toLowerCase()),
       openCatalogModeleForPiece: () => { const m = s.modeles.find(x => x.nom.trim().toLowerCase()===s.form.modele.trim().toLowerCase()); if (m) this.openModeleEdit(m); },
+      canCreateModeleFromPiece: !!s.form.modele.trim() && !s.modeles.find(m => m.nom.trim().toLowerCase()===s.form.modele.trim().toLowerCase()),
+      createModeleFromPiece: () => {
+        const nom = s.form.modele.trim();
+        this.go('modele-form', {editModeleId:null, modeleForm:Object.assign(this._emptyModele(), {
+          nom,
+          matiereDefaut: (s.form.matiere || '').trim(),
+          prixDefaut: String(s.form.prix).trim()==='' ? '' : s.form.prix,
+          reference: (s.form.reference || '').trim(),
+          variantes: (s.form.couleur || '').trim() ? [{couleur:s.form.couleur.trim(), prix:''}] : [{couleur:'', prix:''}]
+        }), modeleFieldErr:{}});
+      },
       idsLocked: isEditing || !!s.form.autoIds,
       idsBg: (isEditing || s.form.autoIds) ? 'rgb(252,249,248)' : 'rgb(255,255,255)',
       canToggleAuto: !isEditing,
@@ -4769,6 +4782,16 @@ class Component extends DCLogic {
       lotRefPlaceholder: refFromModele((s.lotForm || this._emptyLot()).modele) ? 'Ex. ' + refFromModele((s.lotForm || this._emptyLot()).modele) : 'Ex. HUP',
       hasCatalogModeleForLot: !!s.modeles.find(m => m.nom.trim().toLowerCase()===(s.lotForm||this._emptyLot()).modele.trim().toLowerCase()),
       openCatalogModeleForLot: () => { const m = s.modeles.find(x => x.nom.trim().toLowerCase()===(s.lotForm||this._emptyLot()).modele.trim().toLowerCase()); if (m) this.openModeleEdit(m); },
+      canCreateModeleFromLot: !!(s.lotForm||this._emptyLot()).modele.trim() && !s.modeles.find(m => m.nom.trim().toLowerCase()===(s.lotForm||this._emptyLot()).modele.trim().toLowerCase()),
+      createModeleFromLot: () => {
+        const lf = s.lotForm || this._emptyLot();
+        const nom = lf.modele.trim();
+        this.go('modele-form', {editModeleId:null, modeleForm:Object.assign(this._emptyModele(), {
+          nom, matiereDefaut: (lf.matiere || '').trim(),
+          prixDefaut: String(lf.prix).trim()==='' ? '' : lf.prix,
+          reference: (lf.reference || '').trim()
+        }), modeleFieldErr:{}});
+      },
       lotVariantsView: (s.lotForm || this._emptyLot()).variants.map((row, i) => ({
         couleur:row.couleur, quantite:row.quantite, prix:row.prix,
         onCouleur: this.setLotVariant(i, 'couleur'), onQuantite: this.setLotVariant(i, 'quantite'), onPrix: this.setLotVariant(i, 'prix'),
